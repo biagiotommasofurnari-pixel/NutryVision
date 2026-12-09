@@ -579,30 +579,22 @@
         </div>
       </div>
 
-      <div class="quick-grid">
-        <button class="quick-btn" id="quickPhotoBtn" type="button">
-          <div class="quick-icon green">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-              <circle cx="12" cy="13" r="4"/>
-            </svg>
+      <!-- Azione rapida: Fotocamera Piatto o Barcode sul pasto corrente -->
+      <div class="quick-grid" style="grid-template-columns:1fr;">
+        <button class="quick-btn" id="quickMealCamBarBtn" type="button" style="justify-content:space-between;">
+          <div style="display:flex; align-items:center; gap:11px;">
+            <div class="quick-icon green">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+            </div>
+            <div>
+              <div class="quick-title">Fotocamera Pasto &amp; Barcode</div>
+              <div class="quick-sub">Scatta la foto del piatto o inquadra il codice EAN</div>
+            </div>
           </div>
-          <div>
-            <div class="quick-title">Foto Piatto</div>
-            <div class="quick-sub">Calcola kcal &amp; macro</div>
-          </div>
-        </button>
-
-        <button class="quick-btn" id="quickBarcodeBtn" type="button">
-          <div class="quick-icon blue">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M3 5v14M7 5v14M11 5v14M15 5v14M19 5v14"/>
-            </svg>
-          </div>
-          <div>
-            <div class="quick-title">Barcode</div>
-            <div class="quick-sub">Scansiona confezioni</div>
-          </div>
+          <span class="tag-pill" style="margin-top:0;">📷 / |||</span>
         </button>
       </div>
 
@@ -1347,7 +1339,12 @@
                 title="Cerca alimento direttamente in ${escapeHtml(meal.label)}">
                 🔍 Cerca
               </button>
-              <button class="add-meal-btn" type="button" onclick="openAddModal('${meal.id}')" title="Scelta rapida o inserimento manuale">+</button>
+              <button type="button" onclick="openMealPhotoCapture('${meal.id}')"
+                style="border:none; background:#ecfdf5; color:var(--primary-dark); width:32px; height:32px; border-radius:10px; font-size:0.95rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;"
+                title="Fotocamera pasto per ${escapeHtml(meal.label)}">📷</button>
+              <button type="button" onclick="openMealBarcodeScanner('${meal.id}')"
+                style="border:none; background:#eff6ff; color:#1d4ed8; padding:0 8px; height:32px; border-radius:10px; font-size:0.74rem; font-weight:800; letter-spacing:-0.5px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;"
+                title="Scansiona barcode EAN per ${escapeHtml(meal.label)}">|||</button>
             </div>
           </div>
           ${inlineSearchHtml}
@@ -2492,8 +2489,83 @@ Rispondi SOLO in JSON valido con questa struttura:
 
     document.getElementById("prevDayBtn").addEventListener("click", () => { dayOffset--; renderDiary(); });
     document.getElementById("nextDayBtn").addEventListener("click", () => { dayOffset++; renderDiary(); });
-    document.getElementById("quickPhotoBtn").addEventListener("click", () => switchView("scanner"));
-    document.getElementById("quickBarcodeBtn").addEventListener("click", () => switchView("scanner"));
+    // Input file fotocamera diretta per pasto specifico
+    const mealPhotoFileEl = document.createElement("input");
+    mealPhotoFileEl.type = "file";
+    mealPhotoFileEl.accept = "image/*";
+    mealPhotoFileEl.capture = "environment";
+    mealPhotoFileEl.id = "directMealPhotoInput";
+    mealPhotoFileEl.style.display = "none";
+    document.body.appendChild(mealPhotoFileEl);
+
+    let directPhotoTargetMealId = null;
+    let directBarcodeTargetMealId = null;
+
+    function preselectScannedMealDropdown(mealId) {
+      if (!mealId) return;
+      const sel = document.getElementById("scannedMealSelect");
+      if (sel) sel.value = mealId;
+    }
+
+    function openMealPhotoCapture(mealId) {
+      directPhotoTargetMealId = mealId || null;
+      mealPhotoFileEl.value = "";
+      mealPhotoFileEl.click();
+    }
+
+    async function openMealBarcodeScanner(mealId) {
+      directBarcodeTargetMealId = mealId || null;
+      switchView("scanner");
+      await startCamera();
+    }
+
+    mealPhotoFileEl.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const chosenMeal = directPhotoTargetMealId;
+      directPhotoTargetMealId = null;
+      switchView("scanner");
+      const uploadInp = document.getElementById("photoUploadInput");
+      if (uploadInp) {
+        try {
+          const dt = new DataTransfer();
+          dt.items.add(file);
+          uploadInp.files = dt.files;
+          uploadInp.dispatchEvent(new Event("change", { bubbles: true }));
+          setTimeout(() => preselectScannedMealDropdown(chosenMeal), 80);
+          return;
+        } catch (_) {}
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const prev = document.getElementById("scannerPhotoPreview");
+        if (prev) {
+          prev.src = ev.target.result;
+          prev.style.display = "block";
+        }
+        showScannerResult(`
+          Foto caricata: <strong>${escapeHtml(file.name)}</strong>.<br/>
+          Stima rapida piatto bilanciato: <b>~480 kcal</b> (P 38g • C 42g • G 16g)<br/>
+          <div style="margin-top:8px; font-size:0.78rem; font-weight:700;">Dove vuoi mettere questo pasto?</div>
+          <div style="display:flex; gap:8px; margin-top:5px; align-items:center;">
+            <select id="scannedMealSelect" style="width:auto; flex:1; padding:9px 10px; border-radius:12px;">
+              ${buildMealSelectOptionsHtml(chosenMeal || "")}
+            </select>
+            <button class="btn-primary" style="flex:2; margin-top:0;" type="button"
+              onclick='quickAddScannedSelected("Piatto da foto", 480, 42, 38, 16)'>
+              + Inserisci nel pasto
+            </button>
+          </div>
+        `);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("quickMealCamBarBtn")?.addEventListener("click", () => {
+      const h = new Date().getHours();
+      const defaultMeal = h < 10 ? "colazione" : (h < 15 ? "pranzo" : (h < 19 ? "spuntino_pomeriggio" : "cena"));
+      openMealPhotoCapture(defaultMeal);
+    });
     document.getElementById("aiModeBadge").addEventListener("click", () => switchView("profilo"));
 
     document.getElementById("closeModalBtn").addEventListener("click", closeAddModal);
@@ -3410,7 +3482,10 @@ Rispondi in italiano chiaro, conciso (max 160 parole) in formato testo struttura
       document.getElementById("manualBarcodeInput").value = cleanCode;
       setEanScanStatus("Codice EAN rilevato: " + cleanCode + " — ricerco su OpenFoodFacts...");
       stopCamera();
-      lookupBarcode();
+      const pendingMeal = directBarcodeTargetMealId;
+      directBarcodeTargetMealId = null;
+      await lookupBarcode();
+      if (pendingMeal) preselectScannedMealDropdown(pendingMeal);
     }
 
     async function startEanFrameLoop() {
