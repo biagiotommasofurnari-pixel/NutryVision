@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>NutriVision AI — Diario, Lista Spesa, Ricette & Scanner EAN</title>
   <meta name="theme-color" content="#059669" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="NutriVision AI" />
@@ -3473,7 +3474,7 @@ Rispondi in italiano chiaro, conciso (max 160 parole) in formato testo struttura
       pill.textContent = msg;
     }
 
-    function handleDetectedEanCode(rawCode) {
+    async function handleDetectedEanCode(rawCode) {
       const cleanCode = String(rawCode || "").replace(/[^0-9]/g, "");
       if (!cleanCode || cleanCode.length < 8) return;
       if (cleanCode === lastDetectedEan) return;
