@@ -602,6 +602,36 @@
         <div id="postMealCoachBody" style="font-size:0.82rem; line-height:1.45;"></div>
       </div>
 
+      <!-- Inserimento Rapido Alimento con Grammi o Porzione -->
+      <div class="card" id="smartFoodEntryCard">
+        <div class="section-title" style="margin-bottom:8px;">Inserisci Alimento (Grammi / Porzione)</div>
+        <div class="field-group" style="margin-bottom:8px;">
+          <label for="smartFoodInput">Scrivi alimento e quantità (es. "albume 100 grammi", "fiocchi d'avena 70g", "1 banana")</label>
+          <input type="text" id="smartFoodInput" placeholder="Es. albume 100 grammi" />
+        </div>
+
+        <div style="display:grid; grid-template-columns:2fr 1fr; gap:8px; margin-bottom:8px;">
+          <div class="field-group" style="margin-bottom:0;">
+            <label for="smartFoodSelect">Selettore alimento + quantità</label>
+            <select id="smartFoodSelect"></select>
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <label for="smartGramsInput">Grammi / Qtà</label>
+            <input type="number" id="smartGramsInput" min="1" step="1" value="100" />
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; align-items:end;">
+          <div class="field-group" style="margin-bottom:0;">
+            <label for="smartTargetMealSelect">Pasto di destinazione</label>
+            <select id="smartTargetMealSelect"></select>
+          </div>
+          <button class="btn-primary" id="addSmartFoodBtn" type="button">Aggiungi al pasto</button>
+        </div>
+
+        <div id="smartMacroPreview" class="result-box" style="margin-top:10px; padding:9px 11px; font-size:0.82rem;"></div>
+      </div>
+
       <!-- Meals Container -->
       <div id="mealsContainer"></div>
     </div>
@@ -1101,8 +1131,30 @@
     const MEALS = [
       { id: "colazione", label: "Colazione" },
       { id: "pranzo", label: "Pranzo" },
-      { id: "cena", label: "Cena" },
-      { id: "spuntini", label: "Spuntini" }
+      { id: "spuntino_mattina", label: "Spuntino mattina" },
+      { id: "spuntino_pomeriggio", label: "Spuntino pomeriggio" },
+      { id: "spuntino_serale", label: "Spuntino serale" },
+      { id: "cena", label: "Cena" }
+    ];
+
+    const SMART_FOOD_DB = [
+      { id: "albume", name: "Albume d'uovo", kcal100: 52, prot100: 11.0, carb100: 0.7, fat100: 0.2, fib100: 0.0, unitLabel: "100 g" },
+      { id: "avena", name: "Fiocchi d'avena", kcal100: 389, prot100: 16.9, carb100: 66.3, fat100: 6.9, fib100: 10.6, unitLabel: "100 g" },
+      { id: "pollo", name: "Petto di pollo", kcal100: 165, prot100: 31.0, carb100: 0.0, fat100: 3.6, fib100: 0.0, unitLabel: "100 g" },
+      { id: "tacchino", name: "Petto di tacchino", kcal100: 114, prot100: 24.0, carb100: 0.0, fat100: 1.5, fib100: 0.0, unitLabel: "100 g" },
+      { id: "riso", name: "Riso basmati (crudo)", kcal100: 356, prot100: 7.5, carb100: 78.0, fat100: 0.9, fib100: 1.3, unitLabel: "100 g" },
+      { id: "pasta", name: "Pasta di semola / integrale", kcal100: 355, prot100: 12.0, carb100: 72.0, fat100: 1.5, fib100: 3.0, unitLabel: "100 g" },
+      { id: "pane", name: "Pane", kcal100: 265, prot100: 9.0, carb100: 49.0, fat100: 3.2, fib100: 3.5, unitLabel: "100 g" },
+      { id: "yogurt_greco", name: "Yogurt greco 0%", kcal100: 57, prot100: 10.3, carb100: 3.6, fat100: 0.0, fib100: 0.0, unitLabel: "100 g" },
+      { id: "skyr", name: "Skyr naturale", kcal100: 63, prot100: 11.0, carb100: 4.0, fat100: 0.2, fib100: 0.0, unitLabel: "100 g" },
+      { id: "ricotta", name: "Ricotta magra", kcal100: 138, prot100: 11.0, carb100: 3.5, fat100: 8.5, fib100: 0.0, unitLabel: "100 g" },
+      { id: "salmone", name: "Salmone fresco", kcal100: 208, prot100: 20.0, carb100: 0.0, fat100: 13.4, fib100: 0.0, unitLabel: "100 g" },
+      { id: "tonno", name: "Tonno al naturale", kcal100: 116, prot100: 25.5, carb100: 0.0, fat100: 1.0, fib100: 0.0, unitLabel: "100 g" },
+      { id: "uovo", name: "Uovo intero", kcal100: 143, prot100: 12.6, carb100: 0.7, fat100: 9.5, fib100: 0.0, unitGrams: 60, unitLabel: "1 uovo (60 g)" },
+      { id: "banana", name: "Banana", kcal100: 89, prot100: 1.1, carb100: 22.8, fat100: 0.3, fib100: 2.6, unitGrams: 120, unitLabel: "1 porzione (120 g)" },
+      { id: "mandorle", name: "Mandorle", kcal100: 579, prot100: 21.2, carb100: 21.6, fat100: 49.9, fib100: 12.5, unitGrams: 20, unitLabel: "1 porzione (20 g)" },
+      { id: "whey", name: "Proteine Whey", kcal100: 393, prot100: 80.0, carb100: 6.7, fat100: 3.3, fib100: 0.0, unitGrams: 30, unitLabel: "1 misurino (30 g)" },
+      { id: "olio", name: "Olio extravergine d'oliva", kcal100: 884, prot100: 0.0, carb100: 0.0, fat100: 100.0, fib100: 0.0, unitGrams: 10, unitLabel: "1 cucchiaio (10 g)" }
     ];
 
     let state = loadState();
@@ -1152,12 +1204,23 @@
       return d.toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short" });
     }
 
+    function ensureMealSlots(logObj) {
+      MEALS.forEach((m) => {
+        if (!Array.isArray(logObj[m.id])) logObj[m.id] = [];
+      });
+      if (Array.isArray(logObj.spuntini) && logObj.spuntini.length > 0) {
+        logObj.spuntino_pomeriggio.push(...logObj.spuntini);
+        logObj.spuntini = [];
+      }
+      return logObj;
+    }
+
     function getDayLog() {
       const key = getDateKey();
       if (!state.logs[key]) {
-        state.logs[key] = { colazione: [], pranzo: [], cena: [], spuntini: [] };
+        state.logs[key] = {};
       }
-      return state.logs[key];
+      return ensureMealSlots(state.logs[key]);
     }
 
     function getTotals() {
@@ -1222,13 +1285,25 @@
 
         let listHtml = `<div class="empty-meal">Nessun alimento registrato</div>`;
         if (items.length > 0) {
+          const moveOptions = MEALS
+            .filter((target) => target.id !== meal.id)
+            .map((target) => `<option value="${target.id}">Sposta in: ${escapeHtml(target.label)}</option>`)
+            .join("");
+
           listHtml = `<ul class="food-list">` + items.map((it, idx) => `
-            <li class="food-item">
-              <div>
+            <li class="food-item" style="flex-wrap:wrap;">
+              <div style="flex:1; min-width:160px;">
                 <div class="food-name">${escapeHtml(it.name)}</div>
-                <div class="food-meta">${it.kcal} kcal • C ${it.carbs}g • P ${it.protein}g • G ${it.fat}g</div>
+                <div class="food-meta">${it.kcal} kcal • P ${it.protein}g • C ${it.carbs}g • G ${it.fat}g${it.fiber ? ` • F ${it.fiber}g` : ""}</div>
               </div>
-              <button class="del-food-btn" type="button" onclick="removeFood('${meal.id}', ${idx})">✕</button>
+              <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                <select aria-label="Sposta alimento" onchange="if(this.value){ moveFood('${meal.id}', this.value, ${idx}); this.value=''; }"
+                  style="width:auto; max-width:155px; padding:5px 7px; font-size:0.74rem; border-radius:8px; background:#f9fafb;">
+                  <option value="">Sposta in...</option>
+                  ${moveOptions}
+                </select>
+                <button class="del-food-btn" type="button" onclick="removeFood('${meal.id}', ${idx})" title="Elimina">✕</button>
+              </div>
             </li>
           `).join("") + `</ul>`;
         }
@@ -1340,6 +1415,157 @@
       }
     }
 
+    function moveFood(fromMealId, toMealId, index) {
+      if (!fromMealId || !toMealId || fromMealId === toMealId) return;
+      const log = getDayLog();
+      if (!log[fromMealId] || !log[fromMealId][index]) return;
+      const [moved] = log[fromMealId].splice(index, 1);
+      if (!log[toMealId]) log[toMealId] = [];
+      log[toMealId].push(moved);
+      saveState();
+      renderDiary();
+    }
+
+    function calcSmartFoodMacros(food, grams) {
+      const factor = grams / 100;
+      return {
+        kcal: Math.round(food.kcal100 * factor),
+        protein: +(food.prot100 * factor).toFixed(1),
+        carbs: +(food.carb100 * factor).toFixed(1),
+        fat: +(food.fat100 * factor).toFixed(1),
+        fiber: +(food.fib100 * factor).toFixed(1)
+      };
+    }
+
+    function parseSmartFoodQuery(text) {
+      const clean = (text || "").trim().toLowerCase();
+      if (!clean) return null;
+
+      const qtyMatch = clean.match(/(\d+(?:[.,]\d+)?)\s*(g|gr|grammi|ml|porzioni?|pezzi?|uova|uovo|misurin[oi]|cucchiai[o]?)?\b/i);
+      let matchedFood = SMART_FOOD_DB.find((f) =>
+        clean.includes(f.id.replace("_", " ")) ||
+        clean.includes(f.id) ||
+        clean.includes(f.name.toLowerCase())
+      );
+
+      if (!matchedFood) {
+        const words = clean.split(/\s+/).filter((w) => !/^\d/.test(w) && w.length >= 3);
+        for (const w of words) {
+          matchedFood = SMART_FOOD_DB.find((f) => f.name.toLowerCase().includes(w) || f.id.includes(w));
+          if (matchedFood) break;
+        }
+      }
+
+      let grams = null;
+      if (qtyMatch) {
+        const num = parseFloat(qtyMatch[1].replace(",", "."));
+        const unit = (qtyMatch[2] || "").toLowerCase();
+        if (unit === "g" || unit === "gr" || unit === "grammi" || unit === "ml") {
+          grams = Math.round(num);
+        } else if (matchedFood && matchedFood.unitGrams) {
+          grams = Math.round(num * matchedFood.unitGrams);
+        } else if (unit.startsWith("porz") || unit.startsWith("pezz")) {
+          grams = Math.round(num * 100);
+        } else {
+          grams = Math.round(num);
+        }
+      }
+
+      return {
+        food: matchedFood || null,
+        grams: grams || (matchedFood && matchedFood.unitGrams ? matchedFood.unitGrams : 100)
+      };
+    }
+
+    function updateSmartFoodPreview() {
+      const sel = document.getElementById("smartFoodSelect");
+      const gramsInp = document.getElementById("smartGramsInput");
+      const preview = document.getElementById("smartMacroPreview");
+      if (!sel || !gramsInp || !preview) return;
+
+      const food = SMART_FOOD_DB.find((f) => f.id === sel.value) || SMART_FOOD_DB[0];
+      const grams = Math.max(1, parseFloat(gramsInp.value) || 100);
+
+      const opt = sel.querySelector(`option[value="${food.id}"]`);
+      if (opt) {
+        opt.textContent = `${food.name} ${grams} g`;
+      }
+
+      const m = calcSmartFoodMacros(food, grams);
+      preview.innerHTML = `
+        <strong>${escapeHtml(food.name)} ${grams} g</strong> → <b>${m.kcal} kcal</b> •
+        P <b>${m.protein}g</b> • C <b>${m.carbs}g</b> • G <b>${m.fat}g</b> • Fibre <b>${m.fiber}g</b>
+      `;
+    }
+
+    function initSmartFoodWidget() {
+      const sel = document.getElementById("smartFoodSelect");
+      const mealSel = document.getElementById("smartTargetMealSelect");
+      const textInp = document.getElementById("smartFoodInput");
+      const gramsInp = document.getElementById("smartGramsInput");
+      const addBtn = document.getElementById("addSmartFoodBtn");
+      if (!sel || !mealSel || !textInp || !gramsInp || !addBtn) return;
+
+      sel.innerHTML = SMART_FOOD_DB.map((f) =>
+        `<option value="${f.id}">${escapeHtml(f.name)} (${escapeHtml(f.unitLabel)})</option>`
+      ).join("");
+
+      mealSel.innerHTML = MEALS.map((m) =>
+        `<option value="${m.id}">${escapeHtml(m.label)}</option>`
+      ).join("");
+
+      const h = new Date().getHours();
+      mealSel.value = h < 10 ? "colazione"
+        : (h < 12 ? "spuntino_mattina"
+        : (h < 15 ? "pranzo"
+        : (h < 19 ? "spuntino_pomeriggio"
+        : (h < 22 ? "cena" : "spuntino_serale"))));
+
+      textInp.addEventListener("input", (e) => {
+        const parsed = parseSmartFoodQuery(e.target.value);
+        if (parsed && parsed.food) {
+          sel.value = parsed.food.id;
+        }
+        if (parsed && parsed.grams) {
+          gramsInp.value = parsed.grams;
+        }
+        updateSmartFoodPreview();
+      });
+
+      sel.addEventListener("change", () => {
+        const food = SMART_FOOD_DB.find((f) => f.id === sel.value);
+        if (food) {
+          gramsInp.value = food.unitGrams || 100;
+        }
+        updateSmartFoodPreview();
+      });
+
+      gramsInp.addEventListener("input", updateSmartFoodPreview);
+
+      addBtn.addEventListener("click", () => {
+        const parsed = parseSmartFoodQuery(textInp.value);
+        const foodId = (parsed && parsed.food) ? parsed.food.id : sel.value;
+        const food = SMART_FOOD_DB.find((f) => f.id === foodId) || SMART_FOOD_DB[0];
+        const grams = Math.max(1, parseFloat(gramsInp.value) || 100);
+        const targetMeal = mealSel.value || "colazione";
+        const m = calcSmartFoodMacros(food, grams);
+
+        addFoodToMeal(targetMeal, {
+          name: `${food.name} ${grams} g`,
+          kcal: m.kcal,
+          protein: m.protein,
+          carbs: m.carbs,
+          fat: m.fat,
+          fiber: m.fiber
+        });
+
+        textInp.value = "";
+        updateSmartFoodPreview();
+      });
+
+      updateSmartFoodPreview();
+    }
+
     // Generatore Dieta (Parametri fisici + API Gemini + Fallback Locale)
     function setDietStatus(msg, isError = false) {
       const pill = document.getElementById("dietStatusPill");
@@ -1414,7 +1640,7 @@
         const f = Math.round(Number(p.fat) || 0);
         const targetLog = /colazione/i.test(mealName) ? "colazione"
           : /pranzo/i.test(mealName) ? "pranzo"
-          : /cena/i.test(mealName) ? "cena" : "spuntini";
+          : /cena/i.test(mealName) ? "cena" : "spuntino_pomeriggio";
 
         return `
           <div class="result-box" style="margin-top:8px;">
@@ -1581,10 +1807,16 @@ Rispondi SOLO in JSON valido con questa struttura:
           showScannerResult(`
             <strong>${escapeHtml(name)}</strong> (per 100g)<br/>
             Valori: <b>${kcal} kcal</b> • Carbo ${carbs}g • Proteine ${prot}g • Grassi ${fat}g<br/>
-            <button class="btn-primary" style="margin-top:8px;" type="button"
-              onclick='quickAddScanned(${JSON.stringify(name)}, ${kcal}, ${carbs}, ${prot}, ${fat})'>
-              + Aggiungi 100g a Pranzo
-            </button>
+            <div style="margin-top:8px; font-size:0.78rem; font-weight:700;">Dove vuoi mettere questo alimento?</div>
+            <div style="display:flex; gap:8px; margin-top:5px; align-items:center;">
+              <select id="scannedMealSelect" style="width:auto; flex:1; padding:9px 10px; border-radius:12px;">
+                ${buildMealSelectOptionsHtml()}
+              </select>
+              <button class="btn-primary" style="flex:2; margin-top:0;" type="button"
+                onclick='quickAddScannedSelected(${JSON.stringify(name + " (100g)")}, ${kcal}, ${carbs}, ${prot}, ${fat})'>
+                + Inserisci (100g)
+              </button>
+            </div>
           `);
         } else {
           showScannerResult("Prodotto non trovato su OpenFoodFacts. Puoi inserirlo manualmente dal Diario.");
@@ -1606,6 +1838,12 @@ Rispondi SOLO in JSON valido con questa struttura:
       switchView("diario");
     }
 
+    function buildMealSelectOptionsHtml(selectedId = "") {
+      return MEALS.map((m) =>
+        `<option value="${m.id}" ${m.id === selectedId ? "selected" : ""}>${escapeHtml(m.label)}</option>`
+      ).join("");
+    }
+
     function showScannerResult(html) {
       const box = document.getElementById("scannerResultBox");
       box.style.display = "block";
@@ -1613,7 +1851,11 @@ Rispondi SOLO in JSON valido con questa struttura:
       const sel = document.getElementById("scannedMealSelect");
       if (sel) {
         const h = new Date().getHours();
-        sel.value = h < 11 ? "colazione" : (h < 15 ? "pranzo" : (h < 18 ? "spuntini" : "cena"));
+        sel.value = h < 10 ? "colazione"
+          : (h < 12 ? "spuntino_mattina"
+          : (h < 15 ? "pranzo"
+          : (h < 19 ? "spuntino_pomeriggio"
+          : (h < 22 ? "cena" : "spuntino_serale"))));
       }
     }
 
@@ -1982,8 +2224,10 @@ Rispondi SOLO in JSON valido con questa struttura:
                 <select id="scannedMealSelect" style="width:auto; flex:1; padding:9px 10px; border-radius:12px;">
                   <option value="colazione">Colazione</option>
                   <option value="pranzo" selected>Pranzo</option>
+                  <option value="spuntino_mattina">Spuntino mattina</option>
+                  <option value="spuntino_pomeriggio">Spuntino pomeriggio</option>
+                  <option value="spuntino_serale">Spuntino serale</option>
                   <option value="cena">Cena</option>
-                  <option value="spuntini">Spuntini</option>
                 </select>
                 <button class="btn-primary" style="flex:2; margin-top:0;" type="button"
                   onclick='quickAddScannedSelected(${JSON.stringify(dishName.slice(0, 60))}, ${kcal}, ${carbs}, ${protein}, ${fat})'>
@@ -1993,12 +2237,38 @@ Rispondi SOLO in JSON valido con questa struttura:
             `);
             return;
           } catch (err) {
-            showScannerResult(`Foto caricata: <strong>${escapeHtml(file.name)}</strong>.<br/>Analisi AI non riuscita (${escapeHtml(err.message)}). Stima indicativa: ~480 kcal (P 38g, C 42g, G 16g).<br/><button class="btn-primary" style="margin-top:8px;" type="button" onclick='quickAddScanned("Piatto da foto", 480, 42, 38, 16)'>+ Aggiungi a Pranzo</button>`);
+            showScannerResult(`
+              Foto caricata: <strong>${escapeHtml(file.name)}</strong>.<br/>
+              Analisi AI non riuscita (${escapeHtml(err.message)}). Stima indicativa: <b>~480 kcal</b> (P 38g • C 42g • G 16g)<br/>
+              <div style="margin-top:8px; font-size:0.78rem; font-weight:700;">Dove vuoi mettere questo pasto?</div>
+              <div style="display:flex; gap:8px; margin-top:5px; align-items:center;">
+                <select id="scannedMealSelect" style="width:auto; flex:1; padding:9px 10px; border-radius:12px;">
+                  ${buildMealSelectOptionsHtml()}
+                </select>
+                <button class="btn-primary" style="flex:2; margin-top:0;" type="button"
+                  onclick='quickAddScannedSelected("Piatto da foto", 480, 42, 38, 16)'>
+                  + Inserisci nel pasto
+                </button>
+              </div>
+            `);
             return;
           }
         }
 
-        showScannerResult(`Foto caricata: <strong>${escapeHtml(file.name)}</strong>.<br/>Stima rapida piatto bilanciato: ~480 kcal (P 38g, C 42g, G 16g).<br/><button class="btn-primary" style="margin-top:8px;" type="button" onclick='quickAddScanned("Piatto da foto", 480, 42, 38, 16)'>+ Aggiungi a Pranzo</button>`);
+        showScannerResult(`
+          Foto caricata: <strong>${escapeHtml(file.name)}</strong>.<br/>
+          Stima rapida piatto bilanciato: <b>~480 kcal</b> (P 38g • C 42g • G 16g)<br/>
+          <div style="margin-top:8px; font-size:0.78rem; font-weight:700;">Dove vuoi mettere questo pasto?</div>
+          <div style="display:flex; gap:8px; margin-top:5px; align-items:center;">
+            <select id="scannedMealSelect" style="width:auto; flex:1; padding:9px 10px; border-radius:12px;">
+              ${buildMealSelectOptionsHtml()}
+            </select>
+            <button class="btn-primary" style="flex:2; margin-top:0;" type="button"
+              onclick='quickAddScannedSelected("Piatto da foto", 480, 42, 38, 16)'>
+              + Inserisci nel pasto
+            </button>
+          </div>
+        `);
       };
       reader.readAsDataURL(file);
     });
@@ -2025,7 +2295,7 @@ Rispondi SOLO in JSON valido con questa struttura:
 
     document.getElementById("resetDayBtn").addEventListener("click", () => {
       const key = getDateKey();
-      state.logs[key] = { colazione: [], pranzo: [], cena: [], spuntini: [] };
+      state.logs[key] = ensureMealSlots({});
       saveState();
       renderDiary();
       switchView("diario");
@@ -2398,11 +2668,13 @@ Rispondi SOLO in JSON valido con questa struttura:
         <div style="margin-top:6px; padding:7px 9px; border-radius:9px; background:#eff6ff; color:#1e3a8a; font-size:0.78rem;">📏 <b>Verifica porzione:</b> ${escapeHtml(comparisonText)}</div>
         <div style="display:flex; gap:8px; margin-top:8px; align-items:center;">
           <select id="scannedMealSelect" style="width:auto; flex:1; padding:9px 10px; border-radius:12px;">
-            <option value="colazione">Colazione</option>
-            <option value="pranzo" selected>Pranzo</option>
-            <option value="cena">Cena</option>
-            <option value="spuntini">Spuntini</option>
-          </select>
+                  <option value="colazione">Colazione</option>
+                  <option value="pranzo" selected>Pranzo</option>
+                  <option value="spuntino_mattina">Spuntino mattina</option>
+                  <option value="spuntino_pomeriggio">Spuntino pomeriggio</option>
+                  <option value="spuntino_serale">Spuntino serale</option>
+                  <option value="cena">Cena</option>
+                </select>
           <button class="btn-primary" style="flex:2; margin-top:0;" type="button"
             onclick='quickAddScannedSelected(${JSON.stringify(partsSummary.join(" + ").slice(0, 60))}, ${rKcal}, ${rC}, ${rP}, ${rF})'>
             + Aggiungi al Diario
@@ -2995,7 +3267,7 @@ Rispondi in italiano chiaro, conciso (max 160 parole) in formato testo struttura
         const f = Math.round(Number(m.fat) || 0);
         const targetLog = /colazione/i.test(mealName) ? "colazione"
           : /pranzo/i.test(mealName) ? "pranzo"
-          : /cena/i.test(mealName) ? "cena" : "spuntini";
+          : /cena/i.test(mealName) ? "cena" : "spuntino_pomeriggio";
 
         const altChips = alts.map((altTxt) => `
           <div style="margin-top:5px; padding:6px 8px; border-radius:8px; background:#f9fafb; border:1px dashed var(--border); display:flex; justify-content:space-between; align-items:center; gap:8px;">
@@ -3218,7 +3490,7 @@ Rispondi SOLO in JSON valido:
       {
         title: "Budino Cremoso Yogurt Greco, Cacao & Inulina",
         category: "sweet",
-        mealId: "spuntini",
+        mealId: "spuntino_pomeriggio",
         tags: ["yogurt", "yogurt greco", "inulina", "cacao", "cacao amaro", "mandorle", "noci", "whey"],
         ingredients: "200g yogurt greco 0% • 12g inulina (o 15g avena fine) • 10g cacao amaro • dolcificante zero • 10g mandorle o noci tritate",
         steps: "Amalgama energicamente yogurt, cacao amaro, inulina e dolcificante zero con una frusta. Lascia riposare in frigo 20–30 minuti per far addensare e guarnisci con frutta secca.",
@@ -3227,7 +3499,7 @@ Rispondi SOLO in JSON valido:
       {
         title: "Mousse Veloce di Ricotta Magra & Cacao/Vaniglia",
         category: "sweet",
-        mealId: "spuntini",
+        mealId: "spuntino_pomeriggio",
         tags: ["ricotta", "ricotta magra", "cacao", "cacao amaro", "whey", "mandorle", "noci", "arancia"],
         ingredients: "160g ricotta magra sgocciolata • 15g proteine whey (oppure 10g cacao amaro) • dolcificante zero • scorza d'arancia o estratto vaniglia • 10g noci",
         steps: "Lavora la ricotta con le proteine o il cacao amaro, l'aroma e il dolcificante zero fino a ottenere una mousse soffice e omogenea; servi fredda con noci tritate.",
@@ -3236,7 +3508,7 @@ Rispondi SOLO in JSON valido:
       {
         title: "Crema Fredda 'Gelato Fit' ai Frutti di Bosco",
         category: "sweet",
-        mealId: "spuntini",
+        mealId: "spuntino_pomeriggio",
         tags: ["yogurt", "yogurt greco", "skyr", "frutti di bosco", "fragole", "whey", "proteine"],
         ingredients: "180g yogurt greco 0% o skyr • 110g frutti di bosco surgelati • 20g whey vaniglia o fragola • dolcificante zero",
         steps: "Frulla i frutti di bosco ancora quasi congelati insieme allo yogurt greco e alle whey per 15–20 secondi fino a ottenere una consistenza cremosa tipo gelato.",
@@ -3299,7 +3571,7 @@ Rispondi SOLO in JSON valido:
       {
         title: "Tiramisù Fit Proteico Senza Zuccheri",
         category: "sweet",
-        mealId: "spuntini",
+        mealId: "spuntino_pomeriggio",
         tags: ["yogurt", "yogurt greco", "ricotta", "ricotta magra", "avena", "fiocchi d'avena", "cacao", "cacao amaro", "whey", "caffe", "caffè"],
         ingredients: "170g yogurt greco 0% (o 100g yogurt greco + 80g ricotta magra) • 35g fiocchi/farina d'avena • 1 tazzina di caffè espresso freddo • 10g cacao amaro • dolcificante zero (eritritolo/stevia) • 15g whey (opzionale)",
         steps: "Mescola yogurt greco, ricotta, dolcificante zero e whey fino a ottenere una crema liscia. Fai a strati con biscotti/base d'avena imbevuti nel caffè freddo e spolvera con cacao amaro in superficie; lascia riposare in frigo almeno 30 minuti.",
@@ -3308,7 +3580,7 @@ Rispondi SOLO in JSON valido:
       {
         title: "Cheesecake al Bicchiere Senza Zuccheri",
         category: "sweet",
-        mealId: "spuntini",
+        mealId: "spuntino_pomeriggio",
         tags: ["yogurt", "yogurt greco", "ricotta", "ricotta magra", "skyr", "avena", "mandorle", "frutti di bosco", "limone", "vaniglia"],
         ingredients: "150g yogurt greco 0% o skyr • 100g ricotta magra • 30g fiocchi d'avena o 15g mandorle tritate • 80g frutti di bosco • scorza di limone o vaniglia • dolcificante zero",
         steps: "Compatta sul fondo del bicchiere l'avena (o mandorle tritate) con un filo d'acqua o dolcificante. Lavora yogurt, ricotta, scorza di limone e dolcificante fino a crema densa, versa sopra la base e completa con frutti di bosco.",
@@ -3352,8 +3624,8 @@ Rispondi SOLO in JSON valido:
       }
 
       out.innerHTML = recipes.map((r) => {
-        const mealId = r.mealId || (r.category === "sweet" ? "spuntini" : "pranzo");
-        const mealLabel = mealId === "colazione" ? "Colazione" : (mealId === "cena" ? "Cena" : (mealId === "spuntini" ? "Spuntini" : "Pranzo"));
+        const mealId = r.mealId || (r.category === "sweet" ? "spuntino_pomeriggio" : "pranzo");
+        const mealLabel = mealId === "colazione" ? "Colazione" : (mealId === "cena" ? "Cena" : (mealId === "spuntino_pomeriggio" ? "Spuntino pomeriggio" : "Pranzo"));
         const matchBadge = r.matchedCount > 0 ? `<span class="tag-pill" style="margin-top:0;">${r.matchedCount} ingr. trovati</span>` : "";
 
         return `
@@ -3670,6 +3942,7 @@ Rispondi SOLO in JSON valido:
     };
 
     // Init
+    initSmartFoodWidget();
     renderDiary();
     renderWeeklyGroceryList();
   </script>
