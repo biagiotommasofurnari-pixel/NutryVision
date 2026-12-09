@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>NutriVision AI — Diario, Lista Spesa, Ricette & Scanner EAN</title>
+  <meta name="theme-color" content="#059669" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="NutriVision AI" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%23047857'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M30 48A16 16 0 0 1 27 16.5C39.5 14 43 12.8 48 7c2.3 4.6 4.5 9.6 4.5 18.5 0 12.5-10.5 22.5-22.5 22.5Z' fill='none' stroke='%23ffffff' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M12 51c0-6.8 4.2-12.2 11.6-13.7C29 36.2 34.5 32.8 37 30.5' fill='none' stroke='%23a7f3d0' stroke-width='3.8' stroke-linecap='round'/%3E%3Ccircle cx='45' cy='45' r='8' fill='%23ffffff'/%3E%3Ccircle cx='45' cy='45' r='3.5' fill='%23059669'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%23047857'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='42' fill='url(%23g)'/%3E%3Cpath d='M84 134A44 44 0 0 1 76 47c35-7 45-10 59-26 6.5 13 13 27 13 52 0 35-29 61-64 61Z' fill='none' stroke='%23ffffff' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M34 143c0-19 12-34 32-38 15-3 31-13 38-19' fill='none' stroke='%23a7f3d0' stroke-width='10' stroke-linecap='round'/%3E%3Ccircle cx='126' cy='126' r='22' fill='%23ffffff'/%3E%3Ccircle cx='126' cy='126' r='10' fill='%23059669'/%3E%3C/svg%3E" />
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
   <style>
@@ -509,17 +515,23 @@
 </head>
 <body>
   <div class="app-container">
-    <!-- Header -->
+    <!-- Header con Logo NutriVision AI -->
     <div class="card header-card">
       <div class="brand">
-        <div class="brand-icon">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
-            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+        <div class="brand-icon" style="width:48px; height:48px; border-radius:14px; box-shadow:0 4px 12px rgba(16,185,129,0.28);">
+          <svg width="32" height="32" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo NutriVision AI">
+            <path d="M30 49A17 17 0 0 1 26.8 15.5C39.8 13 43.5 11.8 49 6c2.4 4.8 4.6 10 4.6 19.2 0 13-10.8 23.8-23.6 23.8Z" stroke="#ffffff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10 53c0-7 4.4-12.6 12-14.2 5.6-1.1 11.4-4.7 13.8-7" stroke="#a7f3d0" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="46" cy="46" r="10.5" fill="#ffffff"/>
+            <circle cx="46" cy="46" r="5.2" stroke="#059669" stroke-width="2.4"/>
+            <circle cx="46" cy="46" r="2" fill="#059669"/>
           </svg>
         </div>
         <div>
-          <div class="brand-title">NutriVision AI</div>
+          <div class="brand-title" style="display:flex; align-items:center; gap:6px;">
+            <span>NutriVision</span>
+            <span style="background:linear-gradient(135deg,#10b981,#047857); color:#fff; font-size:0.66rem; font-weight:800; padding:2px 7px; border-radius:7px; letter-spacing:0.4px;">AI</span>
+          </div>
           <div class="brand-sub">Diario, dieta sui tuoi gusti &amp; scanner</div>
         </div>
       </div>
@@ -602,44 +614,7 @@
         <div id="postMealCoachBody" style="font-size:0.82rem; line-height:1.45;"></div>
       </div>
 
-      <!-- Inserimento Rapido Alimento Universale (Database Italiano, Europeo & AI) -->
-      <div class="card" id="smartFoodEntryCard">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">
-          <div class="section-title" style="margin-bottom:0;">Inserisci Alimento (Database IT/EU + AI)</div>
-          <span class="tag-pill" id="smartDbSourceBadge" style="margin-top:0;">Database IT / EU</span>
-        </div>
 
-        <div class="field-group" style="margin-bottom:8px;">
-          <label for="smartFoodInput">Scrivi qualsiasi alimento e quantità (es. "brigidini 40g", "albume 100g", "bresaola 70g", "pasta alla carbonara 120g")</label>
-          <div style="display:flex; gap:8px;">
-            <input type="text" id="smartFoodInput" placeholder="Es. brigidini 50 grammi" style="flex:1;" />
-            <button class="btn-secondary" id="searchUniversalFoodBtn" type="button" style="width:auto; margin-top:0; padding:0 13px; white-space:nowrap;">Cerca</button>
-          </div>
-        </div>
-
-        <div id="smartSearchStatus" style="display:none; font-size:0.75rem; color:var(--primary-dark); font-weight:600; margin-bottom:6px;"></div>
-
-        <div style="display:grid; grid-template-columns:2fr 1fr; gap:8px; margin-bottom:8px;">
-          <div class="field-group" style="margin-bottom:0;">
-            <label for="smartFoodSelect">Risultati / Selettore alimento</label>
-            <select id="smartFoodSelect"></select>
-          </div>
-          <div class="field-group" style="margin-bottom:0;">
-            <label for="smartGramsInput">Grammi / Qtà</label>
-            <input type="number" id="smartGramsInput" min="1" step="1" value="100" />
-          </div>
-        </div>
-
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; align-items:end;">
-          <div class="field-group" style="margin-bottom:0;">
-            <label for="smartTargetMealSelect">Pasto di destinazione</label>
-            <select id="smartTargetMealSelect"></select>
-          </div>
-          <button class="btn-primary" id="addSmartFoodBtn" type="button">Aggiungi al pasto</button>
-        </div>
-
-        <div id="smartMacroPreview" class="result-box" style="margin-top:10px; padding:9px 11px; font-size:0.82rem;"></div>
-      </div>
 
       <!-- Meals Container -->
       <div id="mealsContainer"></div>
@@ -1291,6 +1266,7 @@
         const mealKcal = items.reduce((acc, it) => acc + (Number(it.kcal) || 0), 0);
         const card = document.createElement("div");
         card.className = "card";
+        const isSearchOpen = activeInlineMealId === meal.id;
 
         let listHtml = `<div class="empty-meal">Nessun alimento registrato</div>`;
         if (items.length > 0) {
@@ -1317,18 +1293,63 @@
           `).join("") + `</ul>`;
         }
 
+        const inlineSearchHtml = isSearchOpen ? `
+          <div id="inlineSearchPanel_${meal.id}" style="margin:8px 0 10px; padding:11px; border-radius:14px; background:#f8fafc; border:1px solid #d1fae5;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px;">
+              <span style="font-size:0.76rem; font-weight:800; color:var(--primary-dark);">Cerca in ${escapeHtml(meal.label)} (DB IT/EU + AI)</span>
+              <span class="tag-pill" id="smartDbSourceBadge_${meal.id}" style="margin-top:0; font-size:0.68rem;">Database IT / EU</span>
+            </div>
+
+            <div style="display:flex; gap:6px; margin-bottom:6px;">
+              <input type="text" id="smartFoodInput_${meal.id}" placeholder="Es. brigidini 40g, albume 150g, pasta..." style="flex:1; background:#ffffff; padding:8px 10px; font-size:0.84rem;" />
+              <button class="btn-secondary" id="searchUniversalFoodBtn_${meal.id}" type="button" style="width:auto; margin-top:0; padding:0 12px; font-size:0.8rem; white-space:nowrap;">Cerca</button>
+            </div>
+
+            <div id="smartSearchStatus_${meal.id}" style="display:none; font-size:0.73rem; color:var(--primary-dark); font-weight:600; margin-bottom:6px;"></div>
+
+            <div style="display:grid; grid-template-columns:2fr 1fr; gap:6px; margin-bottom:7px;">
+              <div>
+                <label for="smartFoodSelect_${meal.id}" style="display:block; font-size:0.7rem; font-weight:700; color:#374151; margin-bottom:2px;">Risultati</label>
+                <select id="smartFoodSelect_${meal.id}" style="background:#ffffff; padding:8px 9px; font-size:0.82rem;"></select>
+              </div>
+              <div>
+                <label for="smartGramsInput_${meal.id}" style="display:block; font-size:0.7rem; font-weight:700; color:#374151; margin-bottom:2px;">Grammi</label>
+                <input type="number" id="smartGramsInput_${meal.id}" min="1" step="1" value="100" style="background:#ffffff; padding:8px 9px; font-size:0.82rem;" />
+              </div>
+            </div>
+
+            <div id="smartMacroPreview_${meal.id}" class="result-box" style="margin-top:0; margin-bottom:8px; padding:8px 10px; font-size:0.78rem;"></div>
+
+            <button class="btn-primary" id="addSmartFoodBtn_${meal.id}" type="button" style="padding:9px; font-size:0.84rem;">
+              + Aggiungi a ${escapeHtml(meal.label)}
+            </button>
+          </div>
+        ` : "";
+
         card.innerHTML = `
           <div class="meal-header">
             <div>
               <span class="meal-title">${meal.label}</span>
               <span class="meal-kcal">${Math.round(mealKcal)} kcal</span>
             </div>
-            <button class="add-meal-btn" type="button" onclick="openAddModal('${meal.id}')">+</button>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button type="button" onclick="toggleMealInlineSearch('${meal.id}')"
+                style="border:none; background:${isSearchOpen ? 'var(--primary)' : '#ecfdf5'}; color:${isSearchOpen ? '#ffffff' : 'var(--primary-dark)'}; height:32px; padding:0 10px; border-radius:10px; font-size:0.76rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:4px;"
+                title="Cerca alimento direttamente in ${escapeHtml(meal.label)}">
+                🔍 Cerca
+              </button>
+              <button class="add-meal-btn" type="button" onclick="openAddModal('${meal.id}')" title="Scelta rapida o inserimento manuale">+</button>
+            </div>
           </div>
+          ${inlineSearchHtml}
           ${listHtml}
         `;
         container.appendChild(card);
       });
+
+      if (activeInlineMealId) {
+        bindInlineSmartFoodWidget(activeInlineMealId);
+      }
     }
 
     function escapeHtml(str) {
@@ -1435,10 +1456,26 @@
       renderDiary();
     }
 
+    let activeInlineMealId = null;
     let dynamicSmartFoods = [...SMART_FOOD_DB];
     let smartSearchDebounce = null;
     let smartSearchAbortCtrl = null;
     let lastUniversalQuery = "";
+
+    function toggleMealInlineSearch(mealId) {
+      if (activeInlineMealId === mealId) {
+        activeInlineMealId = null;
+      } else {
+        activeInlineMealId = mealId;
+        dynamicSmartFoods = [...SMART_FOOD_DB];
+        lastUniversalQuery = "";
+      }
+      renderDiary();
+      if (activeInlineMealId) {
+        const inp = document.getElementById(`smartFoodInput_${activeInlineMealId}`);
+        if (inp) inp.focus();
+      }
+    }
 
     function calcSmartFoodMacros(food, grams) {
       const factor = grams / 100;
@@ -1517,8 +1554,8 @@
       };
     }
 
-    function setSmartSearchStatus(msg, isError = false) {
-      const el = document.getElementById("smartSearchStatus");
+    function setSmartSearchStatus(mealId, msg, isError = false) {
+      const el = document.getElementById(`smartSearchStatus_${mealId}`);
       if (!el) return;
       if (!msg) {
         el.style.display = "none";
@@ -1529,9 +1566,13 @@
       el.textContent = msg;
     }
 
-    function renderSmartFoodOptions(list, selectedId = null) {
-      const sel = document.getElementById("smartFoodSelect");
+    function renderSmartFoodOptions(mealId, list, selectedId = null) {
+      const sel = document.getElementById(`smartFoodSelect_${mealId}`);
       if (!sel) return;
+      if (!list || list.length === 0) {
+        sel.innerHTML = `<option value="">Nessun risultato trovato</option>`;
+        return;
+      }
       sel.innerHTML = list.map((f) => {
         const srcTag = f.source ? ` [${f.source}]` : "";
         return `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}${escapeHtml(srcTag)}</option>`;
@@ -1541,15 +1582,18 @@
       }
     }
 
-    function updateSmartFoodPreview() {
-      const sel = document.getElementById("smartFoodSelect");
-      const gramsInp = document.getElementById("smartGramsInput");
-      const preview = document.getElementById("smartMacroPreview");
-      const sourceBadge = document.getElementById("smartDbSourceBadge");
+    function updateSmartFoodPreview(mealId) {
+      const sel = document.getElementById(`smartFoodSelect_${mealId}`);
+      const gramsInp = document.getElementById(`smartGramsInput_${mealId}`);
+      const preview = document.getElementById(`smartMacroPreview_${mealId}`);
+      const sourceBadge = document.getElementById(`smartDbSourceBadge_${mealId}`);
       if (!sel || !gramsInp || !preview) return;
 
-      const food = dynamicSmartFoods.find((f) => f.id === sel.value) || dynamicSmartFoods[0];
-      if (!food) return;
+      const food = dynamicSmartFoods.find((f) => f.id === sel.value);
+      if (!food) {
+        preview.innerHTML = `<span style="color:var(--muted);">Nessun alimento selezionato. Prova un altro termine o usa il pulsante <b>+</b> per inserirlo manualmente.</span>`;
+        return;
+      }
       const grams = Math.max(1, parseFloat(gramsInp.value) || 100);
 
       const opt = Array.from(sel.options).find((o) => o.value === food.id);
@@ -1566,15 +1610,36 @@
       preview.innerHTML = `
         <strong>${escapeHtml(food.name)} ${grams} g</strong> → <b>${m.kcal} kcal</b> •
         P <b>${m.protein}g</b> • C <b>${m.carbs}g</b> • G <b>${m.fat}g</b> • Fibre <b>${m.fiber}g</b>
-        <div style="font-size:0.72rem; color:var(--muted); margin-top:3px;">
-          Valori per 100g: ${Math.round(food.kcal100)} kcal • P ${(+food.prot100).toFixed(1)}g • C ${(+food.carb100).toFixed(1)}g • G ${(+food.fat100).toFixed(1)}g
+        <div style="font-size:0.7rem; color:var(--muted); margin-top:2px;">
+          Per 100g: ${Math.round(food.kcal100)} kcal • P ${(+food.prot100).toFixed(1)}g • C ${(+food.carb100).toFixed(1)}g • G ${(+food.fat100).toFixed(1)}g
         </div>
       `;
     }
 
+    async function fetchWithRetry(url, options = {}, retries = 2, delayMs = 450) {
+      let lastErr = null;
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        try {
+          const res = await fetch(url, options);
+          if ((res.status === 503 || res.status === 429) && attempt < retries) {
+            await new Promise((r) => setTimeout(r, delayMs * (attempt + 1)));
+            continue;
+          }
+          return res;
+        } catch (err) {
+          if (err.name === "AbortError") throw err;
+          lastErr = err;
+          if (attempt < retries) {
+            await new Promise((r) => setTimeout(r, delayMs * (attempt + 1)));
+          }
+        }
+      }
+      throw lastErr || new Error("Errore di rete");
+    }
+
     async function searchOpenFoodFactsUniversal(query, signal) {
       const url = `https://it.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=12&fields=code,product_name,product_name_it,brands,nutriments`;
-      const res = await fetch(url, { signal });
+      const res = await fetchWithRetry(url, { signal }, 2, 450);
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       const products = Array.isArray(data.products) ? data.products : [];
@@ -1659,9 +1724,20 @@ Rispondi SOLO in JSON valido con questa struttura:
       };
     }
 
-    async function searchUniversalFoodNow(forceSearch = false) {
-      const textInp = document.getElementById("smartFoodInput");
-      const gramsInp = document.getElementById("smartGramsInput");
+    function filterLocalSmartFoods(q) {
+      const clean = q.toLowerCase();
+      const tokens = clean.split(/\s+/).filter((w) => w.length >= 3);
+      return SMART_FOOD_DB.filter((f) => {
+        const fname = f.name.toLowerCase();
+        const fid = f.id.replace("_", " ");
+        if (fname.includes(clean) || clean.includes(fid)) return true;
+        return tokens.some((t) => fname.includes(t) || fid.includes(t));
+      });
+    }
+
+    async function searchUniversalFoodNow(mealId, forceSearch = false) {
+      const textInp = document.getElementById(`smartFoodInput_${mealId}`);
+      const gramsInp = document.getElementById(`smartGramsInput_${mealId}`);
       if (!textInp) return;
 
       const parsed = parseSmartFoodQuery(textInp.value);
@@ -1673,28 +1749,24 @@ Rispondi SOLO in JSON valido con questa struttura:
 
       if (!q) {
         dynamicSmartFoods = [...SMART_FOOD_DB];
-        renderSmartFoodOptions(dynamicSmartFoods);
-        setSmartSearchStatus("");
-        updateSmartFoodPreview();
+        renderSmartFoodOptions(mealId, dynamicSmartFoods);
+        setSmartSearchStatus(mealId, "");
+        updateSmartFoodPreview(mealId);
         return;
       }
 
-      // 1. Controlla prima corrispondenze locali esatte/parziali
-      const localMatches = SMART_FOOD_DB.filter((f) =>
-        f.name.toLowerCase().includes(q.toLowerCase()) ||
-        q.toLowerCase().includes(f.id.replace("_", " "))
-      );
+      const localMatches = filterLocalSmartFoods(q);
 
       if (localMatches.length > 0 && !forceSearch && q.length < 4) {
-        dynamicSmartFoods = [...localMatches, ...SMART_FOOD_DB.filter((x) => !localMatches.includes(x))];
-        renderSmartFoodOptions(dynamicSmartFoods, localMatches[0].id);
-        setSmartSearchStatus(`Trovato nel database base (${localMatches[0].name}). Premi "Cerca" per estendere a OpenFoodFacts IT/EU.`);
-        updateSmartFoodPreview();
+        dynamicSmartFoods = [...localMatches];
+        renderSmartFoodOptions(mealId, dynamicSmartFoods, localMatches[0].id);
+        setSmartSearchStatus(mealId, `Trovato nel database locale (${localMatches[0].name}). Premi "Cerca" per estendere a OpenFoodFacts IT/EU.`);
+        updateSmartFoodPreview(mealId);
         return;
       }
 
-      if (!forceSearch && q.toLowerCase() === lastUniversalQuery && localMatches.length === 0) {
-        updateSmartFoodPreview();
+      if (!forceSearch && q.toLowerCase() === lastUniversalQuery) {
+        updateSmartFoodPreview(mealId);
         return;
       }
       lastUniversalQuery = q.toLowerCase();
@@ -1702,14 +1774,14 @@ Rispondi SOLO in JSON valido con questa struttura:
       if (smartSearchAbortCtrl) smartSearchAbortCtrl.abort();
       smartSearchAbortCtrl = new AbortController();
 
-      setSmartSearchStatus(`Ricerca "${q}" nel database alimentare italiano ed europeo (OpenFoodFacts)...`);
+      setSmartSearchStatus(mealId, `Ricerca "${q}" su OpenFoodFacts IT/EU...`);
 
       try {
         const offResults = await searchOpenFoodFactsUniversal(q, smartSearchAbortCtrl.signal);
         let combined = [...localMatches, ...offResults];
 
         if (combined.length === 0) {
-          setSmartSearchStatus(`Nessun risultato diretto su OpenFoodFacts per "${q}", consulto tabelle IT/EU...`);
+          setSmartSearchStatus(mealId, `Nessun risultato diretto su OpenFoodFacts per "${q}", consulto tabelle IT/EU...`);
           const aiItem = await lookupFoodWithGeminiFallback(q, smartSearchAbortCtrl.signal);
           if (aiItem) {
             combined = [aiItem];
@@ -1717,45 +1789,44 @@ Rispondi SOLO in JSON valido con questa struttura:
         }
 
         if (combined.length > 0) {
-          const rest = SMART_FOOD_DB.filter((b) => !combined.some((c) => c.id === b.id));
-          dynamicSmartFoods = [...combined, ...rest];
-          renderSmartFoodOptions(dynamicSmartFoods, combined[0].id);
-          setSmartSearchStatus(`Trovati ${combined.length} risultati per "${q}". Seleziona la variante o regola i grammi.`);
+          dynamicSmartFoods = [...combined];
+          renderSmartFoodOptions(mealId, dynamicSmartFoods, combined[0].id);
+          setSmartSearchStatus(mealId, `Trovati ${combined.length} risultati per "${q}".`);
         } else {
-          dynamicSmartFoods = [...SMART_FOOD_DB];
-          renderSmartFoodOptions(dynamicSmartFoods);
-          setSmartSearchStatus(`Nessun risultato automatico per "${q}" (inserisci la Gemini API Key in Profilo oppure usa il + sul pasto).`, true);
+          dynamicSmartFoods = [];
+          renderSmartFoodOptions(mealId, []);
+          setSmartSearchStatus(mealId, `Nessun risultato per "${q}". Usa il pulsante + del pasto per inserimento manuale.`, true);
         }
       } catch (err) {
         if (err.name === "AbortError") return;
-        setSmartSearchStatus(`Ricerca online non disponibile (${err.message}). Mostro database locale.`, true);
+        const aiItem = await lookupFoodWithGeminiFallback(q, smartSearchAbortCtrl.signal).catch(() => null);
+        if (aiItem) {
+          dynamicSmartFoods = [...localMatches, aiItem];
+          renderSmartFoodOptions(mealId, dynamicSmartFoods, aiItem.id);
+          setSmartSearchStatus(mealId, `OpenFoodFacts temporaneamente occupato (${err.message}): recuperato da Tabelle IT/EU (AI).`);
+        } else if (localMatches.length > 0) {
+          dynamicSmartFoods = [...localMatches];
+          renderSmartFoodOptions(mealId, dynamicSmartFoods, localMatches[0].id);
+          setSmartSearchStatus(mealId, `Ricerca online non disponibile (${err.message}). Trovati ${localMatches.length} risultati locali.`, true);
+        } else {
+          dynamicSmartFoods = [];
+          renderSmartFoodOptions(mealId, []);
+          setSmartSearchStatus(mealId, `Ricerca online non disponibile (${err.message}) e nessun match locale per "${q}".`, true);
+        }
       }
 
-      updateSmartFoodPreview();
+      updateSmartFoodPreview(mealId);
     }
 
-    function initSmartFoodWidget() {
-      const sel = document.getElementById("smartFoodSelect");
-      const mealSel = document.getElementById("smartTargetMealSelect");
-      const textInp = document.getElementById("smartFoodInput");
-      const gramsInp = document.getElementById("smartGramsInput");
-      const addBtn = document.getElementById("addSmartFoodBtn");
-      const searchBtn = document.getElementById("searchUniversalFoodBtn");
-      if (!sel || !mealSel || !textInp || !gramsInp || !addBtn) return;
+    function bindInlineSmartFoodWidget(mealId) {
+      const sel = document.getElementById(`smartFoodSelect_${mealId}`);
+      const textInp = document.getElementById(`smartFoodInput_${mealId}`);
+      const gramsInp = document.getElementById(`smartGramsInput_${mealId}`);
+      const addBtn = document.getElementById(`addSmartFoodBtn_${mealId}`);
+      const searchBtn = document.getElementById(`searchUniversalFoodBtn_${mealId}`);
+      if (!sel || !textInp || !gramsInp || !addBtn) return;
 
-      dynamicSmartFoods = [...SMART_FOOD_DB];
-      renderSmartFoodOptions(dynamicSmartFoods);
-
-      mealSel.innerHTML = MEALS.map((m) =>
-        `<option value="${m.id}">${escapeHtml(m.label)}</option>`
-      ).join("");
-
-      const h = new Date().getHours();
-      mealSel.value = h < 10 ? "colazione"
-        : (h < 12 ? "spuntino_mattina"
-        : (h < 15 ? "pranzo"
-        : (h < 19 ? "spuntino_pomeriggio"
-        : (h < 22 ? "cena" : "spuntino_serale"))));
+      renderSmartFoodOptions(mealId, dynamicSmartFoods);
 
       textInp.addEventListener("input", () => {
         const parsed = parseSmartFoodQuery(textInp.value);
@@ -1765,16 +1836,16 @@ Rispondi SOLO in JSON valido con questa struttura:
         if (parsed.food) {
           sel.value = parsed.food.id;
         }
-        updateSmartFoodPreview();
+        updateSmartFoodPreview(mealId);
 
         clearTimeout(smartSearchDebounce);
         if ((parsed.foodQuery || "").length >= 3) {
-          smartSearchDebounce = setTimeout(() => searchUniversalFoodNow(false), 550);
+          smartSearchDebounce = setTimeout(() => searchUniversalFoodNow(mealId, false), 550);
         } else if (!parsed.foodQuery) {
           dynamicSmartFoods = [...SMART_FOOD_DB];
-          renderSmartFoodOptions(dynamicSmartFoods);
-          setSmartSearchStatus("");
-          updateSmartFoodPreview();
+          renderSmartFoodOptions(mealId, dynamicSmartFoods);
+          setSmartSearchStatus(mealId, "");
+          updateSmartFoodPreview(mealId);
         }
       });
 
@@ -1782,14 +1853,14 @@ Rispondi SOLO in JSON valido con questa struttura:
         if (e.key === "Enter") {
           e.preventDefault();
           clearTimeout(smartSearchDebounce);
-          searchUniversalFoodNow(true);
+          searchUniversalFoodNow(mealId, true);
         }
       });
 
       if (searchBtn) {
         searchBtn.addEventListener("click", () => {
           clearTimeout(smartSearchDebounce);
-          searchUniversalFoodNow(true);
+          searchUniversalFoodNow(mealId, true);
         });
       }
 
@@ -1798,19 +1869,19 @@ Rispondi SOLO in JSON valido con questa struttura:
         if (food && food.unitGrams) {
           gramsInp.value = food.unitGrams;
         }
-        updateSmartFoodPreview();
+        updateSmartFoodPreview(mealId);
       });
 
-      gramsInp.addEventListener("input", updateSmartFoodPreview);
+      gramsInp.addEventListener("input", () => updateSmartFoodPreview(mealId));
 
       addBtn.addEventListener("click", () => {
-        const food = dynamicSmartFoods.find((f) => f.id === sel.value) || dynamicSmartFoods[0];
+        const food = dynamicSmartFoods.find((f) => f.id === sel.value);
         if (!food) return;
         const grams = Math.max(1, parseFloat(gramsInp.value) || 100);
-        const targetMeal = mealSel.value || "colazione";
         const m = calcSmartFoodMacros(food, grams);
 
-        addFoodToMeal(targetMeal, {
+        activeInlineMealId = null;
+        addFoodToMeal(mealId, {
           name: `${food.name} ${grams} g`,
           kcal: m.kcal,
           protein: m.protein,
@@ -1818,13 +1889,13 @@ Rispondi SOLO in JSON valido con questa struttura:
           fat: m.fat,
           fiber: m.fiber
         });
-
-        textInp.value = "";
-        setSmartSearchStatus("");
-        updateSmartFoodPreview();
       });
 
-      updateSmartFoodPreview();
+      updateSmartFoodPreview(mealId);
+    }
+
+    function initSmartFoodWidget() {
+      // Inline per-meal search binds dynamically on renderDiary()
     }
 
     // Generatore Dieta (Parametri fisici + API Gemini + Fallback Locale)
