@@ -602,17 +602,26 @@
         <div id="postMealCoachBody" style="font-size:0.82rem; line-height:1.45;"></div>
       </div>
 
-      <!-- Inserimento Rapido Alimento con Grammi o Porzione -->
+      <!-- Inserimento Rapido Alimento Universale (Database Italiano, Europeo & AI) -->
       <div class="card" id="smartFoodEntryCard">
-        <div class="section-title" style="margin-bottom:8px;">Inserisci Alimento (Grammi / Porzione)</div>
-        <div class="field-group" style="margin-bottom:8px;">
-          <label for="smartFoodInput">Scrivi alimento e quantità (es. "albume 100 grammi", "fiocchi d'avena 70g", "1 banana")</label>
-          <input type="text" id="smartFoodInput" placeholder="Es. albume 100 grammi" />
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">
+          <div class="section-title" style="margin-bottom:0;">Inserisci Alimento (Database IT/EU + AI)</div>
+          <span class="tag-pill" id="smartDbSourceBadge" style="margin-top:0;">Database IT / EU</span>
         </div>
+
+        <div class="field-group" style="margin-bottom:8px;">
+          <label for="smartFoodInput">Scrivi qualsiasi alimento e quantità (es. "brigidini 40g", "albume 100g", "bresaola 70g", "pasta alla carbonara 120g")</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="smartFoodInput" placeholder="Es. brigidini 50 grammi" style="flex:1;" />
+            <button class="btn-secondary" id="searchUniversalFoodBtn" type="button" style="width:auto; margin-top:0; padding:0 13px; white-space:nowrap;">Cerca</button>
+          </div>
+        </div>
+
+        <div id="smartSearchStatus" style="display:none; font-size:0.75rem; color:var(--primary-dark); font-weight:600; margin-bottom:6px;"></div>
 
         <div style="display:grid; grid-template-columns:2fr 1fr; gap:8px; margin-bottom:8px;">
           <div class="field-group" style="margin-bottom:0;">
-            <label for="smartFoodSelect">Selettore alimento + quantità</label>
+            <label for="smartFoodSelect">Risultati / Selettore alimento</label>
             <select id="smartFoodSelect"></select>
           </div>
           <div class="field-group" style="margin-bottom:0;">
@@ -1426,76 +1435,303 @@
       renderDiary();
     }
 
+    let dynamicSmartFoods = [...SMART_FOOD_DB];
+    let smartSearchDebounce = null;
+    let smartSearchAbortCtrl = null;
+    let lastUniversalQuery = "";
+
     function calcSmartFoodMacros(food, grams) {
       const factor = grams / 100;
       return {
-        kcal: Math.round(food.kcal100 * factor),
-        protein: +(food.prot100 * factor).toFixed(1),
-        carbs: +(food.carb100 * factor).toFixed(1),
-        fat: +(food.fat100 * factor).toFixed(1),
-        fiber: +(food.fib100 * factor).toFixed(1)
+        kcal: Math.round((Number(food.kcal100) || 0) * factor),
+        protein: +((Number(food.prot100) || 0) * factor).toFixed(1),
+        carbs: +((Number(food.carb100) || 0) * factor).toFixed(1),
+        fat: +((Number(food.fat100) || 0) * factor).toFixed(1),
+        fiber: +((Number(food.fib100) || 0) * factor).toFixed(1)
       };
     }
 
-    function parseSmartFoodQuery(text) {
-      const clean = (text || "").trim().toLowerCase();
-      if (!clean) return null;
+    function extractFoodNameAndGrams(text) {
+      const raw = (text || "").trim();
+      if (!raw) return { foodQuery: "", grams: null };
 
-      const qtyMatch = clean.match(/(\d+(?:[.,]\d+)?)\s*(g|gr|grammi|ml|porzioni?|pezzi?|uova|uovo|misurin[oi]|cucchiai[o]?)?\b/i);
-      let matchedFood = SMART_FOOD_DB.find((f) =>
-        clean.includes(f.id.replace("_", " ")) ||
-        clean.includes(f.id) ||
-        clean.includes(f.name.toLowerCase())
-      );
-
-      if (!matchedFood) {
-        const words = clean.split(/\s+/).filter((w) => !/^\d/.test(w) && w.length >= 3);
-        for (const w of words) {
-          matchedFood = SMART_FOOD_DB.find((f) => f.name.toLowerCase().includes(w) || f.id.includes(w));
-          if (matchedFood) break;
-        }
-      }
+      const qtyRegex = /(\d+(?:[.,]\d+)?)\s*(g|gr|grammi|ml|porzioni?|pezzi?|uova|uovo|misurin[oi]|cucchiai[o]?)?\b/i;
+      const qtyMatch = raw.match(qtyRegex);
 
       let grams = null;
+      let explicitUnit = "";
       if (qtyMatch) {
         const num = parseFloat(qtyMatch[1].replace(",", "."));
-        const unit = (qtyMatch[2] || "").toLowerCase();
-        if (unit === "g" || unit === "gr" || unit === "grammi" || unit === "ml") {
+        explicitUnit = (qtyMatch[2] || "").toLowerCase();
+        if (explicitUnit === "g" || explicitUnit === "gr" || explicitUnit === "grammi" || explicitUnit === "ml") {
           grams = Math.round(num);
-        } else if (matchedFood && matchedFood.unitGrams) {
-          grams = Math.round(num * matchedFood.unitGrams);
-        } else if (unit.startsWith("porz") || unit.startsWith("pezz")) {
+        } else if (explicitUnit.startsWith("porz") || explicitUnit.startsWith("pezz")) {
           grams = Math.round(num * 100);
         } else {
           grams = Math.round(num);
         }
       }
 
+      const foodQuery = raw
+        .replace(qtyRegex, " ")
+        .replace(/\b(di|da|un|una|uno|del|della|dei|degli|delle)\b/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      return { foodQuery, grams, explicitUnit, rawNum: qtyMatch ? parseFloat(qtyMatch[1].replace(",", ".")) : null };
+    }
+
+    function parseSmartFoodQuery(text) {
+      const { foodQuery, grams, explicitUnit, rawNum } = extractFoodNameAndGrams(text);
+      const clean = foodQuery.toLowerCase();
+
+      let matchedFood = null;
+      if (clean) {
+        matchedFood = dynamicSmartFoods.find((f) =>
+          clean === f.id.replace("_", " ") ||
+          clean === f.id ||
+          f.name.toLowerCase() === clean
+        ) || dynamicSmartFoods.find((f) =>
+          f.name.toLowerCase().includes(clean) ||
+          clean.includes(f.id.replace("_", " "))
+        );
+
+        if (!matchedFood) {
+          const words = clean.split(/\s+/).filter((w) => w.length >= 3);
+          for (const w of words) {
+            matchedFood = dynamicSmartFoods.find((f) => f.name.toLowerCase().includes(w) || f.id.includes(w));
+            if (matchedFood) break;
+          }
+        }
+      }
+
+      let finalGrams = grams;
+      if (matchedFood && matchedFood.unitGrams && rawNum && (!explicitUnit || !["g", "gr", "grammi", "ml"].includes(explicitUnit))) {
+        finalGrams = Math.round(rawNum * matchedFood.unitGrams);
+      }
+
       return {
+        foodQuery,
         food: matchedFood || null,
-        grams: grams || (matchedFood && matchedFood.unitGrams ? matchedFood.unitGrams : 100)
+        grams: finalGrams || (matchedFood && matchedFood.unitGrams ? matchedFood.unitGrams : null)
       };
+    }
+
+    function setSmartSearchStatus(msg, isError = false) {
+      const el = document.getElementById("smartSearchStatus");
+      if (!el) return;
+      if (!msg) {
+        el.style.display = "none";
+        return;
+      }
+      el.style.display = "block";
+      el.style.color = isError ? "#b91c1c" : "var(--primary-dark)";
+      el.textContent = msg;
+    }
+
+    function renderSmartFoodOptions(list, selectedId = null) {
+      const sel = document.getElementById("smartFoodSelect");
+      if (!sel) return;
+      sel.innerHTML = list.map((f) => {
+        const srcTag = f.source ? ` [${f.source}]` : "";
+        return `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}${escapeHtml(srcTag)}</option>`;
+      }).join("");
+      if (selectedId && list.some((f) => f.id === selectedId)) {
+        sel.value = selectedId;
+      }
     }
 
     function updateSmartFoodPreview() {
       const sel = document.getElementById("smartFoodSelect");
       const gramsInp = document.getElementById("smartGramsInput");
       const preview = document.getElementById("smartMacroPreview");
+      const sourceBadge = document.getElementById("smartDbSourceBadge");
       if (!sel || !gramsInp || !preview) return;
 
-      const food = SMART_FOOD_DB.find((f) => f.id === sel.value) || SMART_FOOD_DB[0];
+      const food = dynamicSmartFoods.find((f) => f.id === sel.value) || dynamicSmartFoods[0];
+      if (!food) return;
       const grams = Math.max(1, parseFloat(gramsInp.value) || 100);
 
-      const opt = sel.querySelector(`option[value="${food.id}"]`);
+      const opt = Array.from(sel.options).find((o) => o.value === food.id);
       if (opt) {
-        opt.textContent = `${food.name} ${grams} g`;
+        const srcTag = food.source ? ` [${food.source}]` : "";
+        opt.textContent = `${food.name} ${grams} g${srcTag}`;
+      }
+
+      if (sourceBadge) {
+        sourceBadge.textContent = food.source || "Database IT / EU";
       }
 
       const m = calcSmartFoodMacros(food, grams);
       preview.innerHTML = `
         <strong>${escapeHtml(food.name)} ${grams} g</strong> → <b>${m.kcal} kcal</b> •
         P <b>${m.protein}g</b> • C <b>${m.carbs}g</b> • G <b>${m.fat}g</b> • Fibre <b>${m.fiber}g</b>
+        <div style="font-size:0.72rem; color:var(--muted); margin-top:3px;">
+          Valori per 100g: ${Math.round(food.kcal100)} kcal • P ${(+food.prot100).toFixed(1)}g • C ${(+food.carb100).toFixed(1)}g • G ${(+food.fat100).toFixed(1)}g
+        </div>
       `;
+    }
+
+    async function searchOpenFoodFactsUniversal(query, signal) {
+      const url = `https://it.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=12&fields=code,product_name,product_name_it,brands,nutriments`;
+      const res = await fetch(url, { signal });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const products = Array.isArray(data.products) ? data.products : [];
+
+      const mapped = [];
+      for (const p of products) {
+        const n = p.nutriments || {};
+        const rawName = (p.product_name_it || p.product_name || "").trim();
+        if (!rawName) continue;
+
+        let kcal100 = Number(n["energy-kcal_100g"]);
+        if (!kcal100 && n["energy_100g"]) {
+          kcal100 = Number(n["energy_100g"]) / 4.184;
+        }
+        const prot100 = Number(n.proteins_100g);
+        const carb100 = Number(n.carbohydrates_100g);
+        const fat100 = Number(n.fat_100g);
+        const fib100 = Number(n.fiber_100g) || 0;
+
+        if (!(kcal100 > 0 || prot100 > 0 || carb100 > 0 || fat100 > 0)) continue;
+
+        const brand = (p.brands || "").split(",")[0].trim();
+        const label = brand && !rawName.toLowerCase().includes(brand.toLowerCase())
+          ? `${rawName} (${brand})`
+          : rawName;
+
+        mapped.push({
+          id: "off_" + (p.code || Math.random().toString(36).slice(2, 9)),
+          name: label,
+          kcal100: Math.round(kcal100 || (prot100 * 4 + carb100 * 4 + fat100 * 9)),
+          prot100: +(prot100 || 0).toFixed(1),
+          carb100: +(carb100 || 0).toFixed(1),
+          fat100: +(fat100 || 0).toFixed(1),
+          fib100: +(fib100 || 0).toFixed(1),
+          unitLabel: "100 g",
+          source: "OpenFoodFacts IT/EU"
+        });
+      }
+      return mapped;
+    }
+
+    async function lookupFoodWithGeminiFallback(query, signal) {
+      const apiKey = (state.preferences?.apiKey || "").trim();
+      if (apiKey.length <= 10) return null;
+
+      const prompt = `Fornisci i valori nutrizionali medi per 100g (riferimento tabelle CREA / INRAN italiane o EFSA europee) per l'alimento: "${query}".
+Rispondi SOLO in JSON valido con questa struttura:
+{
+  "name": "Nome canonico alimento in italiano",
+  "kcal100": 430,
+  "prot100": 7.5,
+  "carb100": 68.0,
+  "fat100": 15.0,
+  "fib100": 2.0
+}`;
+
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal,
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json" }
+        })
+      });
+      const json = await res.json();
+      const rawOut = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawOut) return null;
+      const parsed = JSON.parse(rawOut);
+      if (!parsed || !parsed.name) return null;
+
+      return {
+        id: "ai_" + Date.now(),
+        name: parsed.name,
+        kcal100: Math.round(Number(parsed.kcal100) || 0),
+        prot100: +(Number(parsed.prot100) || 0).toFixed(1),
+        carb100: +(Number(parsed.carb100) || 0).toFixed(1),
+        fat100: +(Number(parsed.fat100) || 0).toFixed(1),
+        fib100: +(Number(parsed.fib100) || 0).toFixed(1),
+        unitLabel: "100 g",
+        source: "Tabelle IT/EU (AI)"
+      };
+    }
+
+    async function searchUniversalFoodNow(forceSearch = false) {
+      const textInp = document.getElementById("smartFoodInput");
+      const gramsInp = document.getElementById("smartGramsInput");
+      if (!textInp) return;
+
+      const parsed = parseSmartFoodQuery(textInp.value);
+      const q = (parsed.foodQuery || "").trim();
+
+      if (parsed.grams && gramsInp) {
+        gramsInp.value = parsed.grams;
+      }
+
+      if (!q) {
+        dynamicSmartFoods = [...SMART_FOOD_DB];
+        renderSmartFoodOptions(dynamicSmartFoods);
+        setSmartSearchStatus("");
+        updateSmartFoodPreview();
+        return;
+      }
+
+      // 1. Controlla prima corrispondenze locali esatte/parziali
+      const localMatches = SMART_FOOD_DB.filter((f) =>
+        f.name.toLowerCase().includes(q.toLowerCase()) ||
+        q.toLowerCase().includes(f.id.replace("_", " "))
+      );
+
+      if (localMatches.length > 0 && !forceSearch && q.length < 4) {
+        dynamicSmartFoods = [...localMatches, ...SMART_FOOD_DB.filter((x) => !localMatches.includes(x))];
+        renderSmartFoodOptions(dynamicSmartFoods, localMatches[0].id);
+        setSmartSearchStatus(`Trovato nel database base (${localMatches[0].name}). Premi "Cerca" per estendere a OpenFoodFacts IT/EU.`);
+        updateSmartFoodPreview();
+        return;
+      }
+
+      if (!forceSearch && q.toLowerCase() === lastUniversalQuery && localMatches.length === 0) {
+        updateSmartFoodPreview();
+        return;
+      }
+      lastUniversalQuery = q.toLowerCase();
+
+      if (smartSearchAbortCtrl) smartSearchAbortCtrl.abort();
+      smartSearchAbortCtrl = new AbortController();
+
+      setSmartSearchStatus(`Ricerca "${q}" nel database alimentare italiano ed europeo (OpenFoodFacts)...`);
+
+      try {
+        const offResults = await searchOpenFoodFactsUniversal(q, smartSearchAbortCtrl.signal);
+        let combined = [...localMatches, ...offResults];
+
+        if (combined.length === 0) {
+          setSmartSearchStatus(`Nessun risultato diretto su OpenFoodFacts per "${q}", consulto tabelle IT/EU...`);
+          const aiItem = await lookupFoodWithGeminiFallback(q, smartSearchAbortCtrl.signal);
+          if (aiItem) {
+            combined = [aiItem];
+          }
+        }
+
+        if (combined.length > 0) {
+          const rest = SMART_FOOD_DB.filter((b) => !combined.some((c) => c.id === b.id));
+          dynamicSmartFoods = [...combined, ...rest];
+          renderSmartFoodOptions(dynamicSmartFoods, combined[0].id);
+          setSmartSearchStatus(`Trovati ${combined.length} risultati per "${q}". Seleziona la variante o regola i grammi.`);
+        } else {
+          dynamicSmartFoods = [...SMART_FOOD_DB];
+          renderSmartFoodOptions(dynamicSmartFoods);
+          setSmartSearchStatus(`Nessun risultato automatico per "${q}" (inserisci la Gemini API Key in Profilo oppure usa il + sul pasto).`, true);
+        }
+      } catch (err) {
+        if (err.name === "AbortError") return;
+        setSmartSearchStatus(`Ricerca online non disponibile (${err.message}). Mostro database locale.`, true);
+      }
+
+      updateSmartFoodPreview();
     }
 
     function initSmartFoodWidget() {
@@ -1504,11 +1740,11 @@
       const textInp = document.getElementById("smartFoodInput");
       const gramsInp = document.getElementById("smartGramsInput");
       const addBtn = document.getElementById("addSmartFoodBtn");
+      const searchBtn = document.getElementById("searchUniversalFoodBtn");
       if (!sel || !mealSel || !textInp || !gramsInp || !addBtn) return;
 
-      sel.innerHTML = SMART_FOOD_DB.map((f) =>
-        `<option value="${f.id}">${escapeHtml(f.name)} (${escapeHtml(f.unitLabel)})</option>`
-      ).join("");
+      dynamicSmartFoods = [...SMART_FOOD_DB];
+      renderSmartFoodOptions(dynamicSmartFoods);
 
       mealSel.innerHTML = MEALS.map((m) =>
         `<option value="${m.id}">${escapeHtml(m.label)}</option>`
@@ -1521,21 +1757,46 @@
         : (h < 19 ? "spuntino_pomeriggio"
         : (h < 22 ? "cena" : "spuntino_serale"))));
 
-      textInp.addEventListener("input", (e) => {
-        const parsed = parseSmartFoodQuery(e.target.value);
-        if (parsed && parsed.food) {
-          sel.value = parsed.food.id;
-        }
-        if (parsed && parsed.grams) {
+      textInp.addEventListener("input", () => {
+        const parsed = parseSmartFoodQuery(textInp.value);
+        if (parsed.grams) {
           gramsInp.value = parsed.grams;
         }
+        if (parsed.food) {
+          sel.value = parsed.food.id;
+        }
         updateSmartFoodPreview();
+
+        clearTimeout(smartSearchDebounce);
+        if ((parsed.foodQuery || "").length >= 3) {
+          smartSearchDebounce = setTimeout(() => searchUniversalFoodNow(false), 550);
+        } else if (!parsed.foodQuery) {
+          dynamicSmartFoods = [...SMART_FOOD_DB];
+          renderSmartFoodOptions(dynamicSmartFoods);
+          setSmartSearchStatus("");
+          updateSmartFoodPreview();
+        }
       });
 
+      textInp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          clearTimeout(smartSearchDebounce);
+          searchUniversalFoodNow(true);
+        }
+      });
+
+      if (searchBtn) {
+        searchBtn.addEventListener("click", () => {
+          clearTimeout(smartSearchDebounce);
+          searchUniversalFoodNow(true);
+        });
+      }
+
       sel.addEventListener("change", () => {
-        const food = SMART_FOOD_DB.find((f) => f.id === sel.value);
-        if (food) {
-          gramsInp.value = food.unitGrams || 100;
+        const food = dynamicSmartFoods.find((f) => f.id === sel.value);
+        if (food && food.unitGrams) {
+          gramsInp.value = food.unitGrams;
         }
         updateSmartFoodPreview();
       });
@@ -1543,9 +1804,8 @@
       gramsInp.addEventListener("input", updateSmartFoodPreview);
 
       addBtn.addEventListener("click", () => {
-        const parsed = parseSmartFoodQuery(textInp.value);
-        const foodId = (parsed && parsed.food) ? parsed.food.id : sel.value;
-        const food = SMART_FOOD_DB.find((f) => f.id === foodId) || SMART_FOOD_DB[0];
+        const food = dynamicSmartFoods.find((f) => f.id === sel.value) || dynamicSmartFoods[0];
+        if (!food) return;
         const grams = Math.max(1, parseFloat(gramsInp.value) || 100);
         const targetMeal = mealSel.value || "colazione";
         const m = calcSmartFoodMacros(food, grams);
@@ -1560,6 +1820,7 @@
         });
 
         textInp.value = "";
+        setSmartSearchStatus("");
         updateSmartFoodPreview();
       });
 
