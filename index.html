@@ -580,24 +580,7 @@
         </div>
       </div>
 
-      <!-- Azione rapida: Fotocamera Piatto o Barcode sul pasto corrente -->
-      <div class="quick-grid" style="grid-template-columns:1fr;">
-        <button class="quick-btn" id="quickMealCamBarBtn" type="button" style="justify-content:space-between;">
-          <div style="display:flex; align-items:center; gap:11px;">
-            <div class="quick-icon green">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                <circle cx="12" cy="13" r="4"/>
-              </svg>
-            </div>
-            <div>
-              <div class="quick-title">Fotocamera Pasto &amp; Barcode</div>
-              <div class="quick-sub">Scatta la foto del piatto o inquadra il codice EAN</div>
-            </div>
-          </div>
-          <span class="tag-pill" style="margin-top:0;">📷 / |||</span>
-        </button>
-      </div>
+
 
       <!-- Card: Coaching Post-Pasto & Opzioni per Rimanere in Linea -->
       <div class="card" id="postMealCoachCard" style="display:none; border-left:4px solid var(--primary);">
@@ -1021,15 +1004,7 @@
       <span>Dieta</span>
     </button>
 
-    <button class="nav-item" data-view="scanner" type="button">
-      <div class="nav-scanner-btn">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-          <circle cx="12" cy="13" r="4"/>
-        </svg>
-      </div>
-      <span>Scanner</span>
-    </button>
+
 
     <button class="nav-item" data-view="menu" type="button">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1295,6 +1270,8 @@
           `).join("") + `</ul>`;
         }
 
+        const isUnifiedOpen = activeInlineCamMealId === meal.id && activeInlineCamMode === "unified";
+
         const inlineSearchHtml = isSearchOpen ? `
           <div id="inlineSearchPanel_${meal.id}" style="margin:8px 0 10px; padding:11px; border-radius:14px; background:#f8fafc; border:1px solid #d1fae5;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px;">
@@ -1328,6 +1305,39 @@
           </div>
         ` : "";
 
+        const inlineCamHtml = isUnifiedOpen ? `
+          <div id="inlineCamPanel_${meal.id}" style="margin:8px 0 10px; padding:11px; border-radius:14px; background:#f8fafc; border:1px solid #d1fae5;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px;">
+              <span style="font-size:0.76rem; font-weight:800; color:var(--primary-dark);">
+                Scanner Piatto &amp; Barcode in ${escapeHtml(meal.label)}
+              </span>
+              <button type="button" onclick="closeInlineMealCam()" style="border:none; background:#e5e7eb; color:#111827; border-radius:8px; padding:3px 8px; font-size:0.72rem; font-weight:700; cursor:pointer;">Chiudi</button>
+            </div>
+
+            <div id="inlineCamStatus_${meal.id}" class="status-pill" style="margin-bottom:8px; font-size:0.74rem;">
+              Inquadra un barcode EAN (lettura automatica) oppure scatta la foto del piatto...
+            </div>
+
+            <div class="camera-box" id="inlineCamVideoBox_${meal.id}" style="margin-bottom:8px;">
+              <video id="inlineCamVideo_${meal.id}" class="cam-video" playsinline muted style="max-height:220px;"></video>
+            </div>
+            <canvas id="inlineCamCanvas_${meal.id}" style="display:none;"></canvas>
+            <img id="inlineCamPreview_${meal.id}" class="cam-preview" alt="Anteprima ${escapeHtml(meal.label)}" style="max-height:190px;" />
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+              <button class="btn-primary" id="inlineSnapBtn_${meal.id}" type="button" style="padding:9px; font-size:0.8rem;">📷 Analizza Piatto</button>
+              <label for="inlinePhotoFile_${meal.id}" class="btn-secondary" style="margin-top:0; padding:9px; font-size:0.8rem; text-align:center;">📁 Galleria / File</label>
+              <input type="file" id="inlinePhotoFile_${meal.id}" accept="image/*" style="display:none;" />
+              <div style="grid-column:1 / -1; display:flex; gap:6px;">
+                <input type="text" id="inlineEanInput_${meal.id}" placeholder="Codice EAN (auto o manuale)" style="flex:1; background:#ffffff; padding:8px 10px; font-size:0.82rem;" />
+                <button class="btn-secondary" id="inlineEanLookupBtn_${meal.id}" type="button" style="width:auto; margin-top:0; padding:0 12px; font-size:0.8rem;">EAN</button>
+              </div>
+            </div>
+
+            <div id="inlineCamResult_${meal.id}" style="font-size:0.8rem;"></div>
+          </div>
+        ` : "";
+
         card.innerHTML = `
           <div class="meal-header">
             <div>
@@ -1340,15 +1350,13 @@
                 title="Cerca alimento direttamente in ${escapeHtml(meal.label)}">
                 🔍 Cerca
               </button>
-              <button type="button" onclick="openMealPhotoCapture('${meal.id}')"
-                style="border:none; background:#ecfdf5; color:var(--primary-dark); width:32px; height:32px; border-radius:10px; font-size:0.95rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;"
-                title="Fotocamera pasto per ${escapeHtml(meal.label)}">📷</button>
-              <button type="button" onclick="openMealBarcodeScanner('${meal.id}')"
-                style="border:none; background:#eff6ff; color:#1d4ed8; padding:0 8px; height:32px; border-radius:10px; font-size:0.74rem; font-weight:800; letter-spacing:-0.5px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;"
-                title="Scansiona barcode EAN per ${escapeHtml(meal.label)}">|||</button>
+              <button type="button" onclick="openUnifiedMealScanner('${meal.id}')"
+                style="border:none; background:${isUnifiedOpen ? 'var(--primary)' : '#ecfdf5'}; color:${isUnifiedOpen ? '#ffffff' : 'var(--primary-dark)'}; height:32px; padding:0 10px; border-radius:10px; font-size:0.76rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:4px;"
+                title="Inquadra pasto o codice a barre EAN per ${escapeHtml(meal.label)}">📷 Scan</button>
             </div>
           </div>
           ${inlineSearchHtml}
+          ${inlineCamHtml}
           ${listHtml}
         `;
         container.appendChild(card);
@@ -2508,65 +2516,265 @@ Rispondi SOLO in JSON valido con questa struttura:
       if (sel) sel.value = mealId;
     }
 
-    function openMealPhotoCapture(mealId) {
-      directPhotoTargetMealId = mealId || null;
-      mealPhotoFileEl.value = "";
-      mealPhotoFileEl.click();
-    }
+    let activeInlineCamMealId = null;
+    let activeInlineCamMode = null; // "photo" | "ean"
+    let inlineCamStream = null;
+    let inlineEanTimer = null;
+    let lastInlineEan = "";
 
-    async function openMealBarcodeScanner(mealId) {
-      directBarcodeTargetMealId = mealId || null;
-      switchView("scanner");
-      await startCamera();
-    }
-
-    mealPhotoFileEl.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const chosenMeal = directPhotoTargetMealId;
-      directPhotoTargetMealId = null;
-      switchView("scanner");
-      const uploadInp = document.getElementById("photoUploadInput");
-      if (uploadInp) {
-        try {
-          const dt = new DataTransfer();
-          dt.items.add(file);
-          uploadInp.files = dt.files;
-          uploadInp.dispatchEvent(new Event("change", { bubbles: true }));
-          setTimeout(() => preselectScannedMealDropdown(chosenMeal), 80);
-          return;
-        } catch (_) {}
+    function stopInlineMealCamOnly() {
+      if (inlineEanTimer) {
+        clearInterval(inlineEanTimer);
+        inlineEanTimer = null;
       }
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const prev = document.getElementById("scannerPhotoPreview");
-        if (prev) {
-          prev.src = ev.target.result;
-          prev.style.display = "block";
-        }
-        showScannerResult(`
-          Foto caricata: <strong>${escapeHtml(file.name)}</strong>.<br/>
-          Stima rapida piatto bilanciato: <b>~480 kcal</b> (P 38g • C 42g • G 16g)<br/>
-          <div style="margin-top:8px; font-size:0.78rem; font-weight:700;">Dove vuoi mettere questo pasto?</div>
-          <div style="display:flex; gap:8px; margin-top:5px; align-items:center;">
-            <select id="scannedMealSelect" style="width:auto; flex:1; padding:9px 10px; border-radius:12px;">
-              ${buildMealSelectOptionsHtml(chosenMeal || "")}
-            </select>
-            <button class="btn-primary" style="flex:2; margin-top:0;" type="button"
-              onclick='quickAddScannedSelected("Piatto da foto", 480, 42, 38, 16)'>
-              + Inserisci nel pasto
-            </button>
-          </div>
-        `);
-      };
-      reader.readAsDataURL(file);
-    });
+      if (inlineCamStream) {
+        inlineCamStream.getTracks().forEach((t) => t.stop());
+        inlineCamStream = null;
+      }
+    }
 
-    document.getElementById("quickMealCamBarBtn")?.addEventListener("click", () => {
-      const h = new Date().getHours();
-      const defaultMeal = h < 10 ? "colazione" : (h < 15 ? "pranzo" : (h < 19 ? "spuntino_pomeriggio" : "cena"));
-      openMealPhotoCapture(defaultMeal);
-    });
+    function closeInlineMealCam() {
+      stopInlineMealCamOnly();
+      activeInlineCamMealId = null;
+      activeInlineCamMode = null;
+      lastInlineEan = "";
+      renderDiary();
+    }
+
+    function setInlineCamStatus(mealId, msg, isError = false) {
+      const el = document.getElementById(`inlineCamStatus_${mealId}`);
+      if (!el) return;
+      el.style.background = isError ? "#fee2e2" : "#eff6ff";
+      el.style.color = isError ? "#b91c1c" : "#1d4ed8";
+      el.textContent = msg;
+    }
+
+    function renderInlineMealResult(mealId, name, kcal, carbs, protein, fat, extraNote = "") {
+      const box = document.getElementById(`inlineCamResult_${mealId}`);
+      if (!box) return;
+      box.innerHTML = `
+        <div class="result-box" style="margin-top:4px;">
+          <strong>${escapeHtml(name)}</strong><br/>
+          Valori: <b>${Math.round(kcal)} kcal</b> • P ${Math.round(protein)}g • C ${Math.round(carbs)}g • G ${Math.round(fat)}g
+          ${extraNote ? `<div style="margin-top:4px; font-size:0.75rem; color:#374151;">${escapeHtml(extraNote)}</div>` : ""}
+          <button class="btn-primary" style="margin-top:8px; padding:8px; font-size:0.82rem;" type="button"
+            onclick='confirmAddInlineCamFood(${JSON.stringify(mealId)}, ${JSON.stringify(name.slice(0, 60))}, ${Math.round(kcal)}, ${Math.round(carbs)}, ${Math.round(protein)}, ${Math.round(fat)})'>
+            + Aggiungi subito al pasto
+          </button>
+        </div>
+      `;
+    }
+
+    function confirmAddInlineCamFood(mealId, name, kcal, carbs, protein, fat) {
+      stopInlineMealCamOnly();
+      activeInlineCamMealId = null;
+      activeInlineCamMode = null;
+      lastInlineEan = "";
+      addFoodToMeal(mealId, { name, kcal, carbs, protein, fat });
+    }
+
+    async function analyzeInlineMealPhoto(mealId, dataUrl, fileName = "foto_piatto.jpg") {
+      const prev = document.getElementById(`inlineCamPreview_${mealId}`);
+      if (prev) {
+        prev.src = dataUrl;
+        prev.style.display = "block";
+      }
+      const apiKey = (state.preferences.apiKey || "").trim();
+      if (apiKey.length > 10) {
+        setInlineCamStatus(mealId, "Analisi AI del piatto in corso...");
+        try {
+          const base64Data = dataUrl.split(",")[1];
+          const mimeType = (dataUrl.match(/^data:([^;]+);/)?.[1]) || "image/jpeg";
+          const prompt = `Analizza questa foto di un piatto/alimento in italiano.
+Stima calorie, proteine, carboidrati e grassi per la porzione visibile.
+Rispondi SOLO in JSON valido:
+{"dish_name":"Descrizione breve porzione","kcal":480,"protein":36,"carbs":44,"fat":15,"notes":"Nota sintetica"}`;
+          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data: base64Data } }] }],
+              generationConfig: { responseMimeType: "application/json" }
+            })
+          });
+          const json = await response.json();
+          const rawOut = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (rawOut) {
+            const parsed = JSON.parse(rawOut);
+            setInlineCamStatus(mealId, "Analisi AI completata!");
+            renderInlineMealResult(
+              mealId,
+              parsed.dish_name || "Piatto da foto",
+              Number(parsed.kcal) || 480,
+              Number(parsed.carbs) || 42,
+              Number(parsed.protein) || 36,
+              Number(parsed.fat) || 15,
+              parsed.notes || ""
+            );
+            return;
+          }
+        } catch (err) {
+          setInlineCamStatus(mealId, "AI non disponibile (" + err.message + "): stima rapida pronta.", true);
+        }
+      } else {
+        setInlineCamStatus(mealId, "Foto acquisita (" + fileName + "): stima rapida pronta.");
+      }
+      renderInlineMealResult(mealId, "Piatto da foto", 480, 42, 38, 16, "Stima indicativa in modalità locale");
+    }
+
+    async function lookupInlineMealBarcode(mealId, rawCode) {
+      const cleanCode = String(rawCode || "").replace(/[^0-9]/g, "");
+      if (!cleanCode || cleanCode.length < 8) {
+        setInlineCamStatus(mealId, "Inserisci o inquadra un codice EAN valido (almeno 8 cifre).", true);
+        return;
+      }
+      setInlineCamStatus(mealId, "Ricerca EAN " + cleanCode + " su OpenFoodFacts...");
+      try {
+        const res = await fetch(`https://world.openfoodfacts.org/api/v0/product/${encodeURIComponent(cleanCode)}.json`);
+        const data = await res.json();
+        if (data.status === 1 && data.product) {
+          const p = data.product;
+          const n = p.nutriments || {};
+          const name = (p.product_name_it || p.product_name || "Prodotto EAN " + cleanCode) + " (100g)";
+          const kcal = Math.round(n["energy-kcal_100g"] || 0);
+          const carbs = Math.round(n.carbohydrates_100g || 0);
+          const prot = Math.round(n.proteins_100g || 0);
+          const fat = Math.round(n.fat_100g || 0);
+          setInlineCamStatus(mealId, "Prodotto trovato!");
+          renderInlineMealResult(mealId, name, kcal, carbs, prot, fat, "Valori nutrizionali per 100g da OpenFoodFacts");
+        } else {
+          setInlineCamStatus(mealId, "Codice " + cleanCode + " non trovato su OpenFoodFacts.", true);
+        }
+      } catch (e) {
+        setInlineCamStatus(mealId, "Errore ricerca EAN: " + e.message, true);
+      }
+    }
+
+    function bindInlineMealCamera(mealId) {
+      const video = document.getElementById(`inlineCamVideo_${mealId}`);
+      const videoBox = document.getElementById(`inlineCamVideoBox_${mealId}`);
+      const snapBtn = document.getElementById(`inlineSnapBtn_${mealId}`);
+      const fileInp = document.getElementById(`inlinePhotoFile_${mealId}`);
+      const eanInp = document.getElementById(`inlineEanInput_${mealId}`);
+      const eanBtn = document.getElementById(`inlineEanLookupBtn_${mealId}`);
+
+      if (fileInp) {
+        fileInp.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          stopInlineMealCamOnly();
+          if (videoBox) videoBox.style.display = "none";
+          const reader = new FileReader();
+          reader.onload = (ev) => analyzeInlineMealPhoto(mealId, ev.target.result, file.name);
+          reader.readAsDataURL(file);
+        });
+      }
+
+      if (snapBtn && video) {
+        snapBtn.addEventListener("click", () => {
+          const canvas = document.getElementById(`inlineCamCanvas_${mealId}`);
+          if (!video.videoWidth || !video.videoHeight || !canvas) {
+            setInlineCamStatus(mealId, "Fotocamera live non attiva: usa 'Galleria / File'.", true);
+            return;
+          }
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.86);
+          stopInlineMealCamOnly();
+          if (videoBox) videoBox.style.display = "none";
+          analyzeInlineMealPhoto(mealId, dataUrl, "scatto_pasto.jpg");
+        });
+      }
+
+      if (eanBtn && eanInp) {
+        eanBtn.addEventListener("click", () => lookupInlineMealBarcode(mealId, eanInp.value));
+        eanInp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            lookupInlineMealBarcode(mealId, eanInp.value);
+          }
+        });
+      }
+
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && video) {
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+          .then(async (stream) => {
+            if (activeInlineCamMealId !== mealId || activeInlineCamMode !== "unified") {
+              stream.getTracks().forEach((t) => t.stop());
+              return;
+            }
+            inlineCamStream = stream;
+            video.srcObject = stream;
+            await video.play();
+            setInlineCamStatus(mealId, "Fotocamera attiva: inquadra un barcode EAN oppure tocca 'Analizza Piatto'.");
+
+            const hasNative = typeof window.BarcodeDetector === "function";
+            const detector = hasNative ? new window.BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128"] }) : null;
+            let zxingInline = null;
+            if (!detector && window.ZXing && typeof window.ZXing.BrowserMultiFormatReader === "function") {
+              try { zxingInline = new window.ZXing.BrowserMultiFormatReader(); } catch (_) {}
+            }
+            const scanCanvas = document.createElement("canvas");
+            const scanCtx = scanCanvas.getContext("2d");
+
+            inlineEanTimer = setInterval(async () => {
+              if (!inlineCamStream || video.readyState < 2) return;
+              try {
+                let clean = "";
+                if (detector) {
+                  const codes = await detector.detect(video);
+                  if (codes && codes.length > 0 && codes[0].rawValue) {
+                    clean = String(codes[0].rawValue).replace(/[^0-9]/g, "");
+                  }
+                } else if (zxingInline && typeof zxingInline.decodeFromCanvas === "function" && video.videoWidth) {
+                  scanCanvas.width = Math.min(800, video.videoWidth);
+                  scanCanvas.height = Math.round((video.videoHeight / video.videoWidth) * scanCanvas.width);
+                  scanCtx.drawImage(video, 0, 0, scanCanvas.width, scanCanvas.height);
+                  const res = await zxingInline.decodeFromCanvas(scanCanvas);
+                  if (res && res.getText) {
+                    clean = String(res.getText()).replace(/[^0-9]/g, "");
+                  }
+                }
+                if (clean.length >= 8 && clean !== lastInlineEan) {
+                  lastInlineEan = clean;
+                  if (eanInp) eanInp.value = clean;
+                  stopInlineMealCamOnly();
+                  if (videoBox) videoBox.style.display = "none";
+                  await lookupInlineMealBarcode(mealId, clean);
+                }
+              } catch (_) {}
+            }, 450);
+          })
+          .catch(() => {
+            if (videoBox) videoBox.style.display = "none";
+            setInlineCamStatus(mealId, "Fotocamera live non disponibile: usa 'Galleria / File' o inserisci il codice EAN.");
+          });
+      } else if (videoBox) {
+        videoBox.style.display = "none";
+      }
+    }
+
+    function openUnifiedMealScanner(mealId) {
+      stopInlineMealCamOnly();
+      if (activeInlineCamMealId === mealId && activeInlineCamMode === "unified") {
+        closeInlineMealCam();
+        return;
+      }
+      activeInlineCamMealId = mealId;
+      activeInlineCamMode = "unified";
+      lastInlineEan = "";
+      renderDiary();
+      bindInlineMealCamera(mealId);
+    }
+
+    function openMealPhotoCapture(mealId) {
+      openUnifiedMealScanner(mealId);
+    }
+
+    function openMealBarcodeScanner(mealId) {
+      openUnifiedMealScanner(mealId);
+    }
     document.getElementById("aiModeBadge").addEventListener("click", () => switchView("profilo"));
 
     document.getElementById("closeModalBtn").addEventListener("click", closeAddModal);
