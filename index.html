@@ -2673,7 +2673,7 @@ Rispondi SOLO in JSON valido:
       }
     }
 
-    function bindInlineMealCamera(mealId) {
+    function bindInlineMealCamera(mealId, autoStartCamera = true) {
       const video = document.getElementById(`inlineCamVideo_${mealId}`);
       const videoBox = document.getElementById(`inlineCamVideoBox_${mealId}`);
       const snapBtn = document.getElementById(`inlineSnapBtn_${mealId}`);
@@ -2720,7 +2720,7 @@ Rispondi SOLO in JSON valido:
         });
       }
 
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && video) {
+      if (autoStartCamera && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && video) {
         inlineCamStarting = true;
         navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
           .then(async (stream) => {
@@ -2824,7 +2824,7 @@ Rispondi SOLO in JSON valido:
       activeInlineCamMealId = targetMeal;
       activeInlineCamMode = "unified";
       renderDiary();
-      bindInlineMealCamera(targetMeal);
+      bindInlineMealCamera(targetMeal, false);
 
       const videoBox = document.getElementById(`inlineCamVideoBox_${targetMeal}`);
       if (videoBox) videoBox.style.display = "none";
