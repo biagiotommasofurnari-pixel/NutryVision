@@ -2343,8 +2343,7 @@ Rispondi SOLO in JSON valido con questa struttura:
 
           const parsed = JSON.parse(rawOut);
           if (Array.isArray(parsed.extracted_dishes) && parsed.extracted_dishes.length > 0) {
-            document.getElementById("menuTextInput").value = parsed.extracted_dishes.join("
-");
+            document.getElementById("menuTextInput").value = parsed.extracted_dishes.join("\n");
           }
           if (Array.isArray(parsed.top_picks) && parsed.top_picks.length > 0) {
             renderMenuRecommendations(parsed.top_picks);
@@ -2367,8 +2366,7 @@ Rispondi SOLO in JSON valido con questa struttura:
         await worker.terminate();
 
         const rawLines = (ret.data.text || "")
-          .split(/
-+/)
+          .split(/\r?\n+/)
           .map((line) => line.replace(/[€$£]?\s*\d+[.,]\d{2}/g, "").trim())
           .filter((line) => line.length >= 4 && !/^(antipasti|primi|secondi|contorni|dolci|bevande|menu|menù)$/i.test(line));
 
@@ -2377,8 +2375,7 @@ Rispondi SOLO in JSON valido con questa struttura:
           return;
         }
 
-        document.getElementById("menuTextInput").value = rawLines.join("
-");
+        document.getElementById("menuTextInput").value = rawLines.join("\n");
         setMenuStatus(`Rilevati ${rawLines.length} piatti dalla foto! Ecco i migliori per i tuoi macro:`);
         analyzeRestaurantMenu();
       } catch (ocrErr) {
@@ -2465,8 +2462,7 @@ Rispondi SOLO in JSON valido con questa struttura:
         return;
       }
 
-      const items = rawText.split(/[
-,]+/).map((s) => s.trim()).filter(Boolean);
+      const items = rawText.split(/[\r\n,]+/).map((s) => s.trim()).filter(Boolean);
       const rem = getRemainingMacros();
       const ranked = items
         .map((it) => scoreMenuItem(it, rem, state.preferences))
@@ -3029,8 +3025,7 @@ Rispondi SOLO in JSON valido con questa struttura:
         "",
         "Piatti del menù:",
         menuText || "(nessun piatto ancora inserito)"
-      ].join("
-");
+      ].join("\n");
 
       try {
         await navigator.clipboard.writeText(summary);
@@ -4128,8 +4123,7 @@ Rispondi in italiano chiaro, conciso (max 160 parole) in formato testo struttura
     function matchLocalFridgeRecipes(rawIngredients, mealType, rem, scaleToRem) {
       const tokens = rawIngredients
         .toLowerCase()
-        .split(/[,;
-]+|\s+e\s+|\s+con\s+/)
+        .split(/[,;\r\n]+|\s+e\s+|\s+con\s+/)
         .map((s) => s.trim())
         .filter((s) => s.length >= 2);
 
