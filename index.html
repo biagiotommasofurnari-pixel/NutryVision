@@ -1038,11 +1038,6 @@
 
   <script>
     const STORAGE_KEY = "nutrivision_ai_state_v2";
-    const GEMINI_MODEL = "gemini-3.5-flash-lite";
-
-    function getGeminiEndpoint(apiKey) {
-      return `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    }
 
     const DEFAULT_STATE = {
       biometrics: {
@@ -1114,6 +1109,7 @@
     let cameraStream = null;
     let menuCameraStream = null;
 
+    // Stato fotocamera / galleria per singolo pasto
     let activeInlineMealId = null;
     let activeInlineCamMealId = null;
     let activeInlineCamMode = null;
@@ -1726,7 +1722,7 @@ Rispondi SOLO in JSON valido con questa struttura:
   "fib100": 2.0
 }`;
 
-      const res = await fetch(getGeminiEndpoint(apiKey), {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal,
@@ -1926,6 +1922,7 @@ Rispondi SOLO in JSON valido con questa struttura:
 
     function initSmartFoodWidget() {}
 
+    // Generatore Dieta
     function setDietStatus(msg, isError = false) {
       const pill = document.getElementById("dietStatusPill");
       if (!msg) {
@@ -2066,7 +2063,7 @@ Rispondi SOLO in JSON valido:
   ]
 }`;
 
-          const response = await fetch(getGeminiEndpoint(apiKey), {
+          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -2098,6 +2095,7 @@ Rispondi SOLO in JSON valido:
       renderWeeklyDietView(localWeek, summaryHtml);
     }
 
+    // Scanner & OpenFoodFacts
     async function startCamera() {
       const box = document.getElementById("scannerCameraBox");
       const video = document.getElementById("scannerVideo");
@@ -2212,6 +2210,7 @@ Rispondi SOLO in JSON valido:
       }
     }
 
+    // Menu Ristorante da Fotocamera
     function setMenuStatus(msg, isError = false) {
       const pill = document.getElementById("menuScanStatus");
       if (!msg) {
@@ -2323,7 +2322,7 @@ Rispondi SOLO in JSON valido con questa struttura:
   ]
 }`;
 
-          const response = await fetch(getGeminiEndpoint(apiKey), {
+          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -2472,6 +2471,7 @@ Rispondi SOLO in JSON valido con questa struttura:
       renderMenuRecommendations(ranked);
     }
 
+    // === FOTOCAMERA & GALLERIA PER SINGOLO PASTO ===
     function stopInlineMealCamOnly() {
       inlineCamStarting = false;
       if (inlineEanTimer) {
@@ -2571,7 +2571,7 @@ Identifica l'alimento/piatto e stima calorie, proteine, carboidrati e grassi per
 Rispondi SOLO in JSON valido:
 {"dish_name":"Descrizione breve piatto e porzione","kcal":480,"protein":36,"carbs":44,"fat":15,"notes":"Nota sintetica"}`;
 
-      const response = await fetch(getGeminiEndpoint(apiKey), {
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -2804,6 +2804,7 @@ Rispondi SOLO in JSON valido:
       bindInlineMealCamera(mealId);
     }
 
+    // Pulsante "+" nei pasti: apre direttamente la galleria per quel pasto
     function openMealGalleryUpload(mealId) {
       pendingGalleryMealId = mealId;
       const inp = document.getElementById("mealGalleryUploadInput");
@@ -2836,6 +2837,7 @@ Rispondi SOLO in JSON valido:
       reader.readAsDataURL(file);
     });
 
+    // Event Listeners generali
     document.querySelectorAll(".nav-item").forEach((btn) => {
       btn.addEventListener("click", () => switchView(btn.dataset.view));
     });
@@ -2906,7 +2908,7 @@ Rispondi SOLO in JSON valido con questa struttura:
   "notes": "Breve nota su ingredienti o fattori che influenzano le calorie"
 }`;
 
-            const response = await fetch(getGeminiEndpoint(apiKey), {
+            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
@@ -2987,6 +2989,7 @@ Rispondi SOLO in JSON valido con questa struttura:
       reader.readAsDataURL(file);
     });
 
+    // Menu Camera Events
     document.getElementById("startMenuCamBtn").addEventListener("click", startMenuCamera);
     document.getElementById("snapMenuPhotoBtn").addEventListener("click", captureMenuFrame);
     document.getElementById("stopMenuCamBtn").addEventListener("click", stopMenuCamera);
@@ -3043,6 +3046,7 @@ Rispondi SOLO in JSON valido con questa struttura:
       setDietStatus(`Macro aggiornati nel Diario: ${bio.targetKcal} kcal (P ${bio.protein}g • C ${bio.carbs}g • G ${bio.fat}g).`);
     });
 
+    // === PORZIONI ALTERNATIVE & VERIFICA FOTO PIATTO ===
     let activePortionTarget = null;
 
     const INGREDIENT_DB_100G = [
@@ -3268,7 +3272,7 @@ Rispondi SOLO in JSON valido con questa struttura:
   ]
 }`;
 
-          const response = await fetch(getGeminiEndpoint(apiKey), {
+          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -3392,6 +3396,7 @@ Rispondi SOLO in JSON valido con questa struttura:
 
     document.getElementById("applyManualPhotoEstimateBtn").addEventListener("click", applyManualPhotoEstimate);
 
+    // === COMPOSIZIONE CORPOREA (OMRON BF511) & FOTO PROGRESSO ===
     let currentBodyPhotos = { front: "", side: "", back: "" };
 
     function compressImageFile(file, maxDim = 640, quality = 0.72) {
@@ -3689,7 +3694,7 @@ Valuta con tono costruttivo, obiettivo e concreto:
 3. Aggiustamento pratico su calorie, proteine e allenamento.
 Rispondi in italiano chiaro, conciso (max 160 parole) in formato testo strutturato (no JSON).`;
 
-          const response = await fetch(getGeminiEndpoint(apiKey), {
+          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -3721,6 +3726,7 @@ Rispondi in italiano chiaro, conciso (max 160 parole) in formato testo struttura
 
     document.getElementById("analyzeBodyCompBtn").addEventListener("click", analyzeAndSaveBodyComposition);
 
+    // === LETTURA CODICE EAN DA FOTOCAMERA ===
     let eanScanTimer = null;
     let zxingReader = null;
     let lastDetectedEan = "";
@@ -3804,6 +3810,7 @@ Rispondi in italiano chiaro, conciso (max 160 parole) in formato testo struttura
       }, 450);
     }
 
+    // === DIETA SETTIMANALE CON ALTERNATIVE DI PIATTI ===
     let currentWeeklyDietPlan = null;
     let activeWeekDayIndex = 0;
 
@@ -3945,6 +3952,7 @@ Rispondi in italiano chiaro, conciso (max 160 parole) in formato testo struttura
       }
     }
 
+    // === SUGGERIMENTI POST-PASTO PER RIMANERE IN LINEA ===
     function buildPostMealOptions(rem) {
       const options = [];
       if (rem.protein >= 20) {
@@ -4007,6 +4015,7 @@ Rispondi in italiano chiaro, conciso (max 160 parole) in formato testo struttura
       document.getElementById("postMealCoachCard").style.display = "none";
     });
 
+    // === SUGGERISCI RICETTE DA INGREDIENTI DISPONIBILI ===
     const BUILTIN_FIT_RECIPES = [
       {
         title: "Mugcake Proteica al Cacao & Avena (0 Zuccheri)",
@@ -4198,7 +4207,7 @@ Rispondi SOLO in JSON valido:
   ]
 }`;
 
-          const response = await fetch(getGeminiEndpoint(apiKey), {
+          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -4232,6 +4241,7 @@ Rispondi SOLO in JSON valido:
 
     document.getElementById("suggestFridgeRecipesBtn").addEventListener("click", suggestRecipesFromIngredients);
 
+    // === LISTA DELLA SPESA SETTIMANALE SPUNTABILE ===
     const DEFAULT_WEEKLY_GROCERY = [
       { id: "g1", cat: "Proteine & Uova", name: "Albumi d'uovo in brick (1,2–1,5 kg)", checked: false },
       { id: "g2", cat: "Proteine & Uova", name: "Uova intere (confezione da 6)", checked: false },
@@ -4357,6 +4367,7 @@ Rispondi SOLO in JSON valido:
     document.getElementById("clearCheckedGroceryBtn")?.addEventListener("click", clearCheckedGroceryItems);
     document.getElementById("resetDefaultGroceryBtn")?.addEventListener("click", resetDefaultGroceryList);
 
+    // Backup & Ripristino Dati JSON
     document.getElementById("exportBackupBtn")?.addEventListener("click", () => {
       try {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
@@ -4409,6 +4420,7 @@ Rispondi SOLO in JSON valido:
       reader.readAsText(file);
     });
 
+    // Registrazione Service Worker offline
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       const swCode = `
         const CACHE = "nutrivision-ai-v2";
@@ -4438,6 +4450,7 @@ Rispondi SOLO in JSON valido:
       navigator.serviceWorker.register(swUrl).catch(() => {});
     }
 
+    // Init
     initSmartFoodWidget();
     renderDiary();
     renderWeeklyGroceryList();
